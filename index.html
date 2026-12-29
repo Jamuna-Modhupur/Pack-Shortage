@@ -61,6 +61,7 @@ nav button.on .ni{background:#e2ecfa}
 .box{border-radius:16px;padding:12px 8px;text-align:center;color:#fff;box-shadow:0 6px 16px rgba(16,32,60,.12)}
 .box b{display:block;font-size:24px;font-weight:800;line-height:1.2}.box small{font-size:12px;opacity:.9}
 .box.b1{background:linear-gradient(135deg,#1663c7,#0E498F)}.box.b2{background:linear-gradient(135deg,#17a06a,#0f7a50)}.box.b3{background:linear-gradient(135deg,#f2b33d,#d98a0b)}
+.box.b4{grid-column:1/-1;background:linear-gradient(135deg,#7b4fd6,#4b2a9e);padding:12px 14px}.box.b4 b{font-size:28px;margin:2px 0}.box.b4 small{display:block;font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{border-bottom:1px solid #f0f3f7;padding:9px 4px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
 tr:last-child td{border-bottom:0}
@@ -214,13 +215,14 @@ td.r,th.r{text-align:right}
     <div class="box b1"><b id="rN">0</b><small>এন্ট্রি</small></div>
     <div class="box b2"><b id="rQ">0</b><small>মোট পিস</small></div>
     <div class="box b3"><b id="rP">0</b><small>প্রোডাক্ট</small></div>
+    <div class="box b4"><small>মোট ভ্যালু</small><b id="rV">৳ ০</b><small id="rVn">পারচেস প্রাইসে</small></div>
   </div>
   <div class="card">
     <h2><span class="ic">📤</span>এক্সপোর্ট</h2>
     <button class="btn" id="xBtn" onclick="exportXlsx()">📊 এক্সেল দেখুন ও শেয়ার</button>
     <div style="height:10px"></div>
     <button class="btn acc" id="pBtn" onclick="exportPdf()">📄 PDF দেখুন ও শেয়ার</button>
-    <div class="hint">💡<span>চাপলে আগে পুরো রিপোর্টটা অ্যাপের ভেতরেই দেখাবে — দেখে নিয়ে নিচের বোতাম থেকে সেভ বা হোয়াটসঅ্যাপে শেয়ার করবেন। এক্সেলের প্রথম শিট হুবহু মাস আপলোড ফরম্যাটে — কপি করে টেমপ্লেটে বসাতে পারবেন।</span></div>
+    <div class="hint">💡<span>চাপলে আগে পুরো রিপোর্টটা অ্যাপের ভেতরেই দেখাবে — দেখে নিয়ে নিচের বোতাম থেকে সেভ বা হোয়াটসঅ্যাপে শেয়ার করবেন। এক্সেলের প্রথম শিট হুবহু মাস আপলোড ফরম্যাটে — কপি করে টেমপ্লেটে বসাতে পারবেন। এক্সেল শেয়ারে চাপলে ফাইলটা Drive-এ গিয়ে ডাউনলোড লিংক সরাসরি হোয়াটসঅ্যাপে যাবে (ইন্টারনেট লাগবে)।</span></div>
   </div>
   <div class="card"><h2><span class="ic">🏭</span>MFG ইউনিট অনুযায়ী</h2><table id="rUnit"></table></div>
   <div class="card"><h2><span class="ic">📅</span>তারিখ অনুযায়ী</h2><table id="rDate"></table></div>
@@ -275,7 +277,7 @@ td.r,th.r{text-align:right}
 </nav>
 
 <script>
-const VER='1.4';
+const VER='1.5';
 const DEF_CONN='https://script.google.com/macros/s/AKfycbz9DbRF4Q4ZZHtLax-LSzra0CYD6bNG35zfcJPQaw8nQe5TgaA6GV8AVHYv4S9xaVJQ/exec';
 const UNITS=['KGF-PP','KGF-SOAP','ARCS','ARCM','TSL','MFPL','ASTECH','Haque & Company','IFG'];
 const TOWN='Modhupur';
@@ -547,6 +549,7 @@ function cS(r,c,v,s){return '<c r="'+colL(c)+r+'" t="inlineStr" s="'+s+'"><is><t
 function cN(r,c,v,s){return '<c r="'+colL(c)+r+'" s="'+s+'"><v>'+v+'</v></c>';}
 function serial(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m)return null;return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000);}
 function b64bytes(b){const s=atob(b);const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+function coverCrop(b64,aw,ah){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=Math.min(830,Math.max(aw,im.naturalWidth)),H=Math.round(W*ah/aw);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const s=Math.max(W/im.naturalWidth,H/im.naturalHeight);const dw=im.naturalWidth*s,dh=im.naturalHeight*s;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);res(c.toDataURL('image/jpeg',0.85).split(',')[1]);};im.onerror=()=>res(b64);im.src='data:image/jpeg;base64,'+b64;});}
 function imgSize(b64){return new Promise(res=>{const im=new Image();im.onload=()=>res([im.naturalWidth,im.naturalHeight]);im.onerror=()=>res([4,3]);im.src='data:image/jpeg;base64,'+b64;});}
 
 const PHC={};
@@ -577,9 +580,11 @@ async function exportXlsx(){
   const media=[],anchors=[];
   for(let i=0;i<rows.length;i++){const x=rows[i],r=i+2;const ds=serial(x.mfg);
     sd+='<row r="'+r+'" ht="96" customHeight="1">'+cN(r,0,i+1,2)+cS(r,1,TOWN,2)+cS(r,2,x.code,2)+cS(r,3,x.sku,4)+cS(r,4,x.unit,2)+(ds!=null?cN(r,5,ds,3):cS(r,5,x.mfg||'',2))+cS(r,6,x.batch,2)+cN(r,7,+x.qty||0,2)+cS(r,8,'',2)+'</row>';
-    if(imgs[i]){const n=media.length+1;const [w,h]=await imgSize(imgs[i]);const sc=Math.min(150/w,118/h);const cx=Math.round(w*sc*9525),cy=Math.round(h*sc*9525);
-      media.push({name:'xl/media/image'+n+'.jpeg',data:b64bytes(imgs[i])});
-      anchors.push('<xdr:oneCellAnchor><xdr:from><xdr:col>8</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>'+(r-1)+'</xdr:row><xdr:rowOff>19050</xdr:rowOff></xdr:from><xdr:ext cx="'+cx+'" cy="'+cy+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(n+1)+'" name="Picture '+n+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+n+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>');}
+    if(imgs[i]){const n=media.length+1;
+      // ছবি পুরো I ঘর জুড়ে বসবে: ঘরের মাপে (কলাম 23 ≈ 169px, সারি 96pt = 128px) মাঝখান থেকে কেটে নিয়ে দুই কোণে আটকানো
+      const cb=await coverCrop(imgs[i],169,128);const cx=169*9525,cy=128*9525;
+      media.push({name:'xl/media/image'+n+'.jpeg',data:b64bytes(cb)});
+      anchors.push('<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>8</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+(r-1)+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>9</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+r+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(n+1)+'" name="Picture '+n+'"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+n+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>');}
   }
   const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const cols='<cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="12" customWidth="1"/><col min="3" max="3" width="13" customWidth="1"/><col min="4" max="4" width="42" customWidth="1"/><col min="5" max="5" width="12" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/><col min="7" max="7" width="12" customWidth="1"/><col min="8" max="8" width="14" customWidth="1"/><col min="9" max="9" width="23" customWidth="1"/></cols>';
@@ -614,9 +619,26 @@ async function exportXlsx(){
 }
 // ===== ভিউ (আগে দেখুন, তারপর সেভ / শেয়ার) =====
 function dlBlob(blob,fname){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('💾 ডাউনলোড ফোল্ডারে সেভ হয়েছে');}
-function shareBlob(blob,fname){const file=new File([blob],fname,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:fname}).catch(()=>{});
-  else{dlBlob(blob,fname);toast('এই ফোনে সরাসরি শেয়ার হয় না — সেভ করা হলো, ফাইল থেকে পাঠান',4000);}}
+function blobB64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob);});}
+function shareText(title,text,btn){
+  const wa=()=>{location.href='https://wa.me/?text='+encodeURIComponent(text);};
+  if(navigator.share)navigator.share({title,text}).catch(e=>{if(e&&e.name==='NotAllowedError'&&btn){btn.disabled=false;btn.textContent='📤 লিংক হোয়াটসঅ্যাপে পাঠান';btn.onclick=()=>shareText(title,text,null);toast('লিংক তৈরি — আবার চাপুন');}});
+  else wa();
+}
+async function shareBlob(blob,fname){const file=new File([blob],fname,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fname});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  if(!/\.xlsx$/i.test(fname)){dlBlob(blob,fname);toast('এই ফোনে সরাসরি শেয়ার হয় না — সেভ করা হলো, ফাইল থেকে পাঠান',4000);return;}
+  // মোবাইল ক্রোম এক্সেল ফাইল সরাসরি শেয়ার করতে দেয় না — Drive-এ রেখে ডাউনলোড লিংক হোয়াটসঅ্যাপে পাঠাই
+  const btn=$('pvH');const msg=u=>fname.replace(/\.xlsx$/i,'')+'\n📊 এক্সেল ডাউনলোড: '+u;
+  if(blob._url){shareText(fname,msg(blob._url),btn);return;}
+  if(!navigator.onLine){toast('ইন্টারনেট নেই — এক্সেল শেয়ারের জন্য ইন্টারনেট লাগবে। আপাতত 💾 সেভ করুন',4500);return;}
+  const old=btn.textContent;btn.disabled=true;btn.textContent='⏳ পাঠানোর জন্য তৈরি হচ্ছে…';
+  try{const j=await apiPost({a:'xfile',name:fname,who:NAME,b64:await blobB64(blob)});
+    btn.disabled=false;btn.textContent=old;
+    if(!j.ok){toast('❌ '+(j.err||'সমস্যা')+' — 💾 সেভ করে পাঠান',4500);return;}
+    blob._url=j.url;shareText(fname,msg(j.url),btn);
+  }catch(e){btn.disabled=false;btn.textContent=old;toast('সার্ভারে যাওয়া যায়নি — 💾 সেভ করে পাঠান',4500);}
+}
 let PVZ=100;
 function showPreview(blob,fname,html,isPdf){
   const old=$('pv');if(old)old.remove();PVZ=100;
@@ -651,6 +673,11 @@ function repRows(){
   const m=$('rMon').value||thisMonth(),w=$('rWho').value;
   return monthRows(m).filter(x=>x._st!=='del'&&(!w||x.name===w)).sort((a,b)=>a.created<b.created?-1:1);
 }
+// পারচেস প্রাইস (প্রাইস লিস্ট "Purchase Price PCS") — কোড অনুযায়ী
+let PMAP=null,PMAP_V=null,PMAP_N=0;
+function priceOf(code){if(PMAP_V!==PROD.v||!PMAP){PMAP=new Map();PMAP_N=0;for(const p of PROD.list){const v=+p[4]||0;if(v>0){PMAP.set(p[0],v);PMAP_N++;}}PMAP_V=PROD.v;}return PMAP.get(code)||0;}
+function valOf(x){return (+x.qty||0)*priceOf(x.code);}
+function money(v){return (Math.round(v*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});}
 function repMonChanged(){$('rWho').value='';renderRep();refresh(false);}
 function renderRep(){
   const m=$('rMon').value||thisMonth();
@@ -660,8 +687,11 @@ function renderRep(){
   $('rWho').innerHTML='<option value="">সবাই</option>'+names.map(n=>'<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>').join('');
   const rows=repRows();
   $('rN').textContent=bn(rows.length);$('rQ').textContent=bn(rows.reduce((s,x)=>s+(+x.qty||0),0));$('rP').textContent=bn(new Set(rows.map(x=>x.code)).size);
-  const grp=(key)=>{const G={};for(const x of rows){const k=key(x)||'—';const g=G[k]=G[k]||{n:0,q:0};g.n++;g.q+=+x.qty||0;}return G;};
-  const tbl=(G,h,sort)=>{const e=Object.entries(G);if(!e.length)return '<tr><td class="muted">এই মাসে কোনো এন্ট্রি নেই</td></tr>';e.sort(sort);return '<tr><th>'+h+'</th><th class="r">এন্ট্রি</th><th class="r">পিস</th></tr>'+e.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="r">'+v.n+'</td><td class="r">'+v.q+'</td></tr>').join('');};
+  const tv=rows.reduce((s,x)=>s+valOf(x),0),noP=rows.filter(x=>!priceOf(x.code)).length;
+  $('rV').textContent='৳ '+bn(money(tv));
+  $('rVn').textContent=!PMAP_N?'প্রাইস লিস্ট এখনো আসেনি — অফিস থেকে প্রোডাক্ট লিস্ট পাঠান':(noP?bn(noP)+'টা এন্ট্রির প্রাইস পাওয়া যায়নি':'পারচেস প্রাইসে (পিস × প্রাইস)');
+  const grp=(key)=>{const G={};for(const x of rows){const k=key(x)||'—';const g=G[k]=G[k]||{n:0,q:0,v:0};g.n++;g.q+=+x.qty||0;g.v+=valOf(x);}return G;};
+  const tbl=(G,h,sort)=>{const e=Object.entries(G);if(!e.length)return '<tr><td class="muted">এই মাসে কোনো এন্ট্রি নেই</td></tr>';e.sort(sort);return '<tr><th>'+h+'</th><th class="r">এন্ট্রি</th><th class="r">পিস</th><th class="r">ভ্যালু ৳</th></tr>'+e.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="r">'+v.n+'</td><td class="r">'+v.q+'</td><td class="r">'+money(v.v)+'</td></tr>').join('');};
   $('rUnit').innerHTML=tbl(grp(x=>x.unit),'ইউনিট',(a,b)=>b[1].q-a[1].q);
   $('rDate').innerHTML=tbl(grp(x=>dmy(x.created)),'তারিখ',(a,b)=>{const f=s=>s.split('/').reverse().join('');return f(a[0])<f(b[0])?-1:1;});
   $('rWhoT').innerHTML=tbl(grp(x=>x.name),'নাম',(a,b)=>b[1].n-a[1].n);
@@ -707,7 +737,7 @@ async function exportPdf(){
     // হেডার
     const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#0E498F');gr.addColorStop(1,'#082d5a');g.fillStyle=gr;g.fillRect(0,0,W,96);
     g.fillStyle='#fff';g.font=font(34,1);g.textBaseline='middle';g.fillText('Pack Shortage Claim — Modhupur Town',M,40);
-    g.font=font(22);g.fillText(MONE[+mm-1]+' '+yy+(who?' · '+who:'')+' · মোট এন্ট্রি '+rows.length+' · মোট '+totQ+' পিস',M,76);
+    g.font=font(22);g.fillText(MONE[+mm-1]+' '+yy+(who?' · '+who:'')+' · মোট এন্ট্রি '+rows.length+' · মোট '+totQ+' পিস'+((priceOf(''),PMAP_N)?' · মোট ভ্যালু ৳'+money(rows.reduce((s,x)=>s+valOf(x),0)):''),M,76);
     g.textAlign='right';g.fillText('পেজ '+(p+1)+'/'+np,W-M,40);g.textAlign='left';
     // কলাম হেডার
     let x=M;const y0=top0-38;g.fillStyle='#e8eef7';g.fillRect(M,y0,W-2*M,38);
