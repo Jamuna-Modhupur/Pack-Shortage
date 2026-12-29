@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E498F">
+<title>প্যাক শর্টেজ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--pri:#0E498F;--acc:#d39e17;--bg:#f2f5fa;--card:#fff;--line:#dfe5ee;--mut:#667;--ok:#1a7f37;--warn:#b54708;--bad:#b42318}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);font-family:'Noto Sans Bengali','Hind Siliguri','Segoe UI',Roboto,Arial,sans-serif;color:#1b1f24;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0;flex:1}
+.pill{font-size:12px;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.18);white-space:nowrap}
+.pill.off{background:#b54708}.pill.pend{background:var(--acc);color:#222}
+main{padding:12px 12px 90px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;padding:11px 10px;font-size:16px;border:1px solid #c9d2df;border-radius:9px;background:#fff;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--pri);border-color:var(--pri)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:10px;border:0;background:var(--pri);color:#fff;font-size:16px;font-family:inherit;cursor:pointer;width:100%}
+.btn.sec{background:#e8eef7;color:var(--pri)}.btn.acc{background:var(--acc);color:#1b1f24}.btn.red{background:#fde8e7;color:var(--bad)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.sug{border:1px solid var(--line);border-radius:9px;margin-top:4px;max-height:260px;overflow:auto;background:#fff}
+.sug div{padding:9px 10px;border-bottom:1px solid #eef1f5;font-size:14px}.sug div:active{background:#e8eef7}
+.sug b{color:var(--pri)}
+.sel{background:#eef4ff;border:1px solid #c8d8f5;border-radius:9px;padding:9px 10px;margin-top:6px;font-size:14px}
+.sel b{color:var(--pri)}
+.ph{margin-top:8px;display:flex;gap:10px;align-items:center}
+.ph img{width:96px;height:96px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 4px 9px;font-size:13px;color:var(--mut);font-family:inherit}
+nav button span{display:block;font-size:21px}
+nav button.on{color:var(--pri);font-weight:600}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}
+.box b{display:block;font-size:20px;color:var(--pri)}.box small{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #eef1f5;padding:6px 4px;text-align:left}th{color:var(--mut);font-weight:600}
+td.r,th.r{text-align:right}
+.ent{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5}
+.ent:last-child{border-bottom:0}
+.ent img,.ent .noimg{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#eef1f5;flex:none}
+.ent .t{flex:1;min-width:0;font-size:13px}
+.ent .t b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;margin-top:3px}.st.ok{color:var(--ok)}.st.pend{color:var(--warn)}.st.del{color:var(--bad)}
+.ent.deleted{opacity:.45}
+.muted{color:var(--mut);font-size:13px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#1b1f24;color:#fff;padding:10px 16px;border-radius:9px;z-index:20;font-size:14px;max-width:90%}
+.hide{display:none!important}
+h2{font-size:16px;margin:0 0 8px;color:var(--pri)}
+.mini{font-size:12px;padding:4px 8px;border-radius:7px;border:1px solid #f3c1bd;background:#fff;color:var(--bad);margin-top:4px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+.ov .card{width:100%;max-width:420px}
+</style>
+</head>
+<body>
+<header><h1>📦 প্যাক শর্টেজ</h1><span id="net" class="pill">…</span></header>
+
+<main>
+<!-- নাম -->
+<section id="vName" class="hide">
+  <div class="card">
+    <h2>স্বাগতম</h2>
+    <div class="muted">প্রথমবার আপনার নাম দিন। প্রতিটা এন্ট্রিতে এই নাম দেখা যাবে।</div>
+    <label>আপনার নাম</label>
+    <input id="nmIn" maxlength="40" placeholder="যেমন: রফিক (গোডাউন)">
+    <div style="height:12px"></div>
+    <button class="btn" onclick="saveName()">শুরু করুন</button>
+  </div>
+</section>
+
+<!-- এন্ট্রি -->
+<section id="vAdd" class="hide">
+  <div class="card">
+    <h2>নতুন এন্ট্রি</h2>
+    <label>প্রোডাক্ট (কোড বা নাম লিখুন)</label>
+    <input id="pq" autocomplete="off" placeholder="যেমন: 66335658 বা sunsilk black" oninput="sug()">
+    <div id="sugs" class="sug hide"></div>
+    <div id="selBox" class="sel hide"></div>
+    <div id="manBox" class="hide">
+      <label>প্রোডাক্টের নাম (তালিকায় নেই, নিজে লিখুন)</label>
+      <input id="manName" maxlength="80">
+    </div>
+    <label>MFG ইউনিট (ড্রপডাউন থেকে বাছুন)</label>
+    <select id="unit"></select>
+    <div class="row">
+      <div><label>MFG তারিখ</label><input id="mfg" type="date"></div>
+      <div><label>ব্যাচ কোড</label><input id="batch" maxlength="40" placeholder="যেমন: S:24"></div>
+    </div>
+    <label>শর্ট পরিমাণ (পিস)</label>
+    <input id="qty" type="number" inputmode="numeric" min="1" placeholder="শুধু সংখ্যা">
+    <label>ছবি</label>
+    <div class="row">
+      <button class="btn acc" onclick="$('cam').click()">📷 ছবি তুলুন</button>
+      <button class="btn sec" onclick="$('gal').click()">🖼️ গ্যালারি</button>
+    </div>
+    <input id="cam" type="file" accept="image/*" capture="environment" class="hide" onchange="pickPhoto(this)">
+    <input id="gal" type="file" accept="image/*" class="hide" onchange="pickPhoto(this)">
+    <div id="phBox" class="ph hide"><img id="phImg" alt=""><button class="mini" onclick="clearPhoto()">ছবি বাদ</button></div>
+    <div style="height:14px"></div>
+    <button id="saveBtn" class="btn" onclick="saveEntry()">✅ সেভ করুন</button>
+    <div class="muted" style="margin-top:8px">ইন্টারনেট না থাকলেও সেভ হবে — নেট এলে নিজে থেকে অফিসে চলে যাবে।</div>
+  </div>
+</section>
+
+<!-- তালিকা -->
+<section id="vList" class="hide">
+  <div class="card">
+    <div class="row" style="align-items:flex-end">
+      <div><label style="margin-top:0">মাস</label><input id="mon" type="month" onchange="monChanged()"></div>
+      <div><button class="btn sec" onclick="refresh(true)">🔄 আপডেট</button></div>
+    </div>
+    <div class="muted" id="lastUp" style="margin-top:6px"></div>
+  </div>
+  <div class="boxes">
+    <div class="box"><b id="bN">0</b><small>এন্ট্রি</small></div>
+    <div class="box"><b id="bQ">0</b><small>মোট পিস</small></div>
+    <div class="box"><b id="bP">0</b><small>পাঠানো বাকি</small></div>
+  </div>
+  <div class="card">
+    <button class="btn" id="xBtn" onclick="exportXlsx()">📥 মাস আপলোড এক্সেল (ছবিসহ)</button>
+  </div>
+  <div class="card"><h2>কে কয়টা এন্ট্রি দিয়েছে</h2><table id="tWho"></table></div>
+  <div class="card"><h2>প্রোডাক্ট অনুযায়ী</h2><table id="tProd"></table></div>
+  <div class="card"><h2>সব এন্ট্রি</h2><div id="eList"></div></div>
+</section>
+
+<!-- সেটিংস -->
+<section id="vSet" class="hide">
+  <div class="card">
+    <h2>আমার নাম</h2>
+    <input id="nmEdit" maxlength="40">
+    <div style="height:8px"></div>
+    <button class="btn sec" onclick="changeName()">নাম বদলান</button>
+  </div>
+  <div class="card">
+    <h2>প্রোডাক্ট তালিকা</h2>
+    <div class="muted" id="pInfo"></div>
+    <div style="height:8px"></div>
+    <button class="btn sec" onclick="loadProducts(true)">🔄 নতুন তালিকা আনুন</button>
+  </div>
+  <div class="card">
+    <h2>মাস্টার মোবাইল</h2>
+    <div class="muted" id="mInfo"></div>
+    <div id="mForm">
+      <label>অফিসের চাবি (শুধু মাস্টার মোবাইলে একবার)</label>
+      <input id="mKey" autocomplete="off">
+      <div style="height:8px"></div>
+      <button class="btn sec" onclick="setMaster()">চালু করুন</button>
+    </div>
+    <button id="mOff" class="btn red hide" onclick="offMaster()">মাস্টার মোড বন্ধ</button>
+  </div>
+  <div class="muted" style="text-align:center">সংস্করণ <span id="ver"></span></div>
+</section>
+</main>
+
+<nav id="nav" class="hide">
+  <button id="tAdd" onclick="go('Add')"><span>➕</span>এন্ট্রি</button>
+  <button id="tList" onclick="go('List')"><span>📋</span>তালিকা</button>
+  <button id="tSet" onclick="go('Set')"><span>⚙️</span>সেটিংস</button>
+</nav>
+
+<script>
+const VER='1.0';
+const DEF_CONN='https://script.google.com/macros/s/AKfycbz9DbRF4Q4ZZHtLax-LSzra0CYD6bNG35zfcJPQaw8nQe5TgaA6GV8AVHYv4S9xaVJQ/exec';
+const UNITS=['KGF-PP','KGF-SOAP','ARCS','ARCM','TSL','MFPL','ASTECH','Haque & Company','IFG'];
+const TOWN='Modhupur';
+const $=id=>document.getElementById(id);
+const K='ps_';
+const LS={get(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){toast('ফোনের জায়গা কম — পুরনো মাসের তথ্য মুছে দিন')}},del(k){localStorage.removeItem(K+k)}};
+let NAME=LS.get('name','');
+let PROD=LS.get('prod',{v:'',list:[]});
+let MKEY=LS.get('mkey','');
+let CACHE=LS.get('cache',{});      // {month:{rev,items:{id:item},del:[]}}
+let PEND=[];                         // outbox থেকে (ছবি ছাড়া তথ্য)
+let cur=null,photo=null,thumb=null,view='Add';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m,ms){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms||2500);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+const p2=n=>String(n).padStart(2,'0');
+function nowStr(){const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());}
+function thisMonth(){const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1);}
+function dmy(s){if(!s)return '';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[3]+'/'+m[2]+'/'+m[1]:s;}
+function tm(s){return s?s.slice(11,16):'';}
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const MONE=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ===== IndexedDB outbox (ছবিসহ) =====
+let _db=null;
+function idb(){return _db?Promise.resolve(_db):new Promise((res,rej)=>{const r=indexedDB.open('packshort',1);r.onupgradeneeded=()=>r.result.createObjectStore('ob',{keyPath:'id'});r.onsuccess=()=>{_db=r.result;res(_db)};r.onerror=()=>rej(r.error);});}
+async function obAll(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('ob').objectStore('ob').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error);});}
+async function obPut(o){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('ob','readwrite');t.objectStore('ob').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+async function obDel(id){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('ob','readwrite');t.objectStore('ob').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+async function obGet(id){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('ob').objectStore('ob').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function loadPend(){const a=await obAll();PEND=a.map(o=>{const c=Object.assign({},o);delete c.photo;return c;});updNet();}
+
+// ===== server =====
+const CONN=DEF_CONN;
+async function apiGet(params){const u=CONN+'?'+new URLSearchParams(params).toString();const r=await fetch(u,{redirect:'follow',cache:'no-store'});return r.json();}
+async function apiPost(body){const r=await fetch(CONN,{method:'POST',body:JSON.stringify(body),redirect:'follow'});return r.json();}
+
+let netOK=navigator.onLine;
+function updNet(){const n=$('net');const p=PEND.length;
+  if(!netOK){n.className='pill off';n.textContent='📴 অফলাইন'+(p?' · '+bn(p)+' বাকি':'');}
+  else if(p){n.className='pill pend';n.textContent='⏳ '+bn(p)+'টা পাঠানো বাকি';}
+  else{n.className='pill';n.textContent='✅ আপডেট'+(MKEY?' · 👑':'');}
+}
+
+let flushing=false;
+async function flush(){
+  if(flushing)return;flushing=true;
+  try{
+    const items=await obAll();
+    items.sort((a,b)=>a.created<b.created?-1:1);
+    for(const it of items){
+      let j;
+      try{j=await apiPost({a:'add',d:it});netOK=true;}catch(e){netOK=false;break;}
+      if(j&&j.ok){await obDel(it.id);}
+      else{toast('পাঠানো যায়নি: '+(j&&j.err||'অজানা'));break;}
+    }
+  }finally{flushing=false;await loadPend();}
+}
+
+async function loadProducts(force){
+  try{
+    const j=await apiGet({a:'products',v:force?'':PROD.v});
+    if(j.ok&&!j.same&&j.list){PROD={v:j.v,list:j.list};LS.set('prod',PROD);if(force)toast('প্রোডাক্ট তালিকা: '+bn(PROD.list.length)+'টি');}
+    else if(force)toast('তালিকা আগের মতোই আছে');
+    netOK=true;
+  }catch(e){netOK=false;if(force)toast('ইন্টারনেট নেই');}
+  showProdInfo();updNet();
+}
+function showProdInfo(){$('pInfo').textContent=PROD.list.length?('মোট '+bn(PROD.list.length)+'টি প্রোডাক্ট'+(PROD.v?' · আপডেট: '+PROD.v:'')):'তালিকা এখনো আসেনি — একবার ইন্টারনেটে অ্যাপ খুলুন।';}
+
+let lastRefresh='';
+async function refresh(manual){
+  const m=$('mon').value||thisMonth();
+  const c=CACHE[m]||{rev:0,items:{},del:[]};
+  try{
+    const j=await apiGet({a:'list',m,since:c.rev});
+    if(j.ok){
+      for(const it of j.items)c.items[it.id]=it;
+      const keep=new Set(j.ids);for(const id in c.items)if(!keep.has(id))delete c.items[id];
+      c.del=j.del||[];c.rev=j.rev;CACHE[m]=c;
+      // শুধু এই মাস ও আগের মাস রাখা
+      const ks=Object.keys(CACHE).sort().reverse();ks.slice(3).forEach(k=>delete CACHE[k]);
+      LS.set('cache',CACHE);lastRefresh=nowStr();netOK=true;
+      if(manual)toast('আপডেট হয়েছে');
+    }
+  }catch(e){netOK=false;if(manual)toast('ইন্টারনেট নেই — ফোনে থাকা তথ্য দেখাচ্ছে');}
+  updNet();if(view==='List')renderList();
+}
+
+async function cycle(){await flush();await refresh(false);}
+
+// ===== নাম =====
+function saveName(){const v=$('nmIn').value.trim();if(v.length<2){toast('নাম লিখুন');return;}NAME=v;LS.set('name',v);start();}
+function changeName(){const v=$('nmEdit').value.trim();if(v.length<2){toast('নাম লিখুন');return;}NAME=v;LS.set('name',v);toast('নাম বদলানো হয়েছে');}
+
+// ===== মাস্টার =====
+async function setMaster(){const k=$('mKey').value.trim();if(!k)return;
+  try{const j=await apiPost({a:'check',key:k});if(j.ok){MKEY=k;LS.set('mkey',k);toast('মাস্টার মোড চালু');showMaster();updNet();}else toast('চাবি ঠিক নেই');}
+  catch(e){toast('ইন্টারনেট লাগবে');}}
+function offMaster(){MKEY='';LS.del('mkey');showMaster();updNet();}
+function showMaster(){$('mInfo').textContent=MKEY?'👑 এই মোবাইল মাস্টার। এন্ট্রি বাদ দেওয়া যাবে।':'সাধারণ মোবাইল। সবাই তালিকা দেখতে পারে, এন্ট্রি বাদ দিতে পারে শুধু মাস্টার।';$('mForm').classList.toggle('hide',!!MKEY);$('mOff').classList.toggle('hide',!MKEY);}
+async function delEntry(id,undo){
+  if(!confirm(undo?'এন্ট্রিটা আবার ফিরিয়ে আনবেন?':'এই এন্ট্রিটা বাদ দেবেন? (এক্সেলে আসবে না)'))return;
+  try{const j=await apiPost({a:undo?'undel':'del',id,key:MKEY});if(j.ok){toast(undo?'ফিরিয়ে আনা হয়েছে':'বাদ দেওয়া হয়েছে');await refresh(false);}else toast(j.err||'হয়নি');}
+  catch(e){toast('ইন্টারনেট লাগবে');}
+}
+async function delLocal(id){if(!confirm('এই এন্ট্রিটা এখনো পাঠানো হয়নি। মুছে ফেলবেন?'))return;await obDel(id);await loadPend();renderList();}
+
+// ===== এন্ট্রি ফর্ম =====
+function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function sug(){
+  const q=$('pq').value.trim();const box=$('sugs');
+  if(cur&&q!==cur.code){cur=null;$('selBox').classList.add('hide');}
+  if(q.length<2){box.classList.add('hide');$('manBox').classList.add('hide');return;}
+  const ex=PROD.list.findIndex(p=>p[0]===q);if(ex>=0&&!cur){pick(ex);return;}
+  const nq=norm(q),words=nq.split(' ').filter(Boolean);
+  const res=[];
+  for(const p of PROD.list){
+    const n=norm(p[1]+' '+(p[2]||''));
+    if(p[0].startsWith(q)||words.every(w=>n.includes(w)))res.push(p);
+    if(res.length>=40)break;
+  }
+  if(!res.length){box.innerHTML='<div class="muted">তালিকায় পাওয়া যায়নি। কোড ঠিক থাকলে নিচে নাম লিখে সেভ করুন।</div>';box.classList.remove('hide');$('manBox').classList.toggle('hide',!/^\d{6,}$/.test(q));return;}
+  $('manBox').classList.add('hide');
+  box.innerHTML=res.map((p,i)=>'<div onclick="pick('+PROD.list.indexOf(p)+')"><b>'+esc(p[0])+'</b> — '+esc(p[2]||p[1])+'<br><span class="muted">'+esc(p[1])+'</span></div>').join('');
+  box.classList.remove('hide');
+}
+function pick(i){const p=PROD.list[i];cur={code:p[0],sku:p[1],base:p[2]||p[1]};$('pq').value=p[0];$('sugs').classList.add('hide');$('manBox').classList.add('hide');
+  $('selBox').innerHTML='<b>'+esc(p[0])+'</b> — <b>'+esc(cur.base)+'</b><br><span class="muted">'+esc(p[1])+'</span>';$('selBox').classList.remove('hide');
+  $('unit').focus();}
+function fillUnits(){$('unit').innerHTML='<option value="">— বাছুন —</option>'+UNITS.map(u=>'<option>'+esc(u)+'</option>').join('');}
+
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=rej;im.src=u;});}
+function shrink(im,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q).split(',')[1];}
+async function pickPhoto(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  try{const im=await loadImg(f);photo=shrink(im,1280,0.75);thumb=shrink(im,200,0.6);$('phImg').src='data:image/jpeg;base64,'+thumb;$('phBox').classList.remove('hide');}
+  catch(e){toast('ছবি পড়া যায়নি');}}
+function clearPhoto(){photo=thumb=null;$('phBox').classList.add('hide');}
+
+async function saveEntry(){
+  const q=$('pq').value.trim();
+  let code,sku;
+  let base='';if(cur){code=cur.code;sku=cur.sku;base=cur.base;}
+  else if(/^\d{6,}$/.test(q)){code=q;const p=PROD.list.find(x=>x[0]===q);sku=p?p[1]:$('manName').value.trim();base=p?(p[2]||p[1]):sku;}
+  if(!code){toast('প্রোডাক্ট বাছুন');return;}
+  if(!sku){toast('প্রোডাক্টের নাম লিখুন');return;}
+  const qty=Math.round(+$('qty').value);
+  if(!(qty>0)){toast('পরিমাণ লিখুন (শুধু সংখ্যা)');return;}
+  const unit=$('unit').value;
+  if(!unit){toast('MFG ইউনিট বাছুন');return;}
+  if(!photo){toast('ছবি তুলুন');return;}
+  const mfg=$('mfg').value,batch=$('batch').value.trim();
+  if((!mfg||!batch)&&!confirm((!mfg?'MFG তারিখ':'ব্যাচ কোড')+' দেওয়া হয়নি। তবুও সেভ করবেন?'))return;
+  const o={id:uid(),created:nowStr(),name:NAME,code,sku,base,unit,mfg,batch,qty,photo,thumb};
+  $('saveBtn').disabled=true;
+  try{await obPut(o);}catch(e){toast('ফোনে সেভ করা যায়নি: '+e);$('saveBtn').disabled=false;return;}
+  $('saveBtn').disabled=false;
+  toast('✅ সেভ হয়েছে');
+  cur=null;['pq','qty','batch','mfg','manName'].forEach(i=>$(i).value='');$('unit').value='';$('selBox').classList.add('hide');$('sugs').classList.add('hide');$('manBox').classList.add('hide');clearPhoto();
+  await loadPend();cycle();
+}
+
+// ===== তালিকা ও সামারি =====
+function monthRows(m){
+  const c=CACHE[m]||{items:{},del:[]};const del=new Set(c.del||[]);
+  const srv=Object.values(c.items).map(x=>Object.assign({},x,{_st:del.has(x.id)||x.deleted==='1'?'del':'ok'}));
+  const ids=new Set(srv.map(x=>x.id));
+  const loc=PEND.filter(x=>x.created.slice(0,7)===m&&!ids.has(x.id)).map(x=>Object.assign({},x,{_st:'pend'}));
+  return srv.concat(loc).sort((a,b)=>a.created<b.created?1:-1);
+}
+function renderList(){
+  const m=$('mon').value||thisMonth();
+  const all=monthRows(m),act=all.filter(x=>x._st!=='del');
+  $('bN').textContent=bn(act.length);$('bQ').textContent=bn(act.reduce((s,x)=>s+(+x.qty||0),0));$('bP').textContent=bn(act.filter(x=>x._st==='pend').length);
+  $('lastUp').textContent=(lastRefresh?'শেষ আপডেট: '+tm(lastRefresh)+' · ':'')+'প্রতি ৩০ সেকেন্ডে নিজে থেকে আপডেট হয়';
+  const W={};for(const x of act){const w=W[x.name]=W[x.name]||{n:0,q:0,last:''};w.n++;w.q+=+x.qty||0;if(x.created>w.last)w.last=x.created;}
+  $('tWho').innerHTML='<tr><th>নাম</th><th class="r">এন্ট্রি</th><th class="r">পিস</th><th class="r">শেষ এন্ট্রি</th></tr>'+(Object.keys(W).length?Object.entries(W).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="r">'+v.n+'</td><td class="r">'+v.q+'</td><td class="r">'+dmy(v.last).slice(0,5)+' '+tm(v.last)+'</td></tr>').join(''):'<tr><td colspan=4 class="muted">এই মাসে কোনো এন্ট্রি নেই</td></tr>');
+  const P={};for(const x of act){const p=P[x.code]=P[x.code]||{sku:x.base||x.sku,unit:x.unit,n:0,q:0};p.n++;p.q+=+x.qty||0;}
+  $('tProd').innerHTML='<tr><th>প্রোডাক্ট</th><th>ইউনিট</th><th class="r">পিস</th></tr>'+Object.entries(P).sort((a,b)=>b[1].q-a[1].q).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b><br><span class="muted">'+esc(v.sku)+'</span></td><td>'+esc(v.unit)+'</td><td class="r">'+v.q+'</td></tr>').join('');
+  $('eList').innerHTML=all.length?all.map(x=>{
+    const img=x.thumb?'<img src="data:image/jpeg;base64,'+x.thumb+'" alt="">':'<div class="noimg"></div>';
+    const st=x._st==='ok'?'<div class="st ok">✅ অফিসে পৌঁছেছে '+dmy(x.synced).slice(0,5)+' '+tm(x.synced)+'</div>':x._st==='pend'?'<div class="st pend">⏳ ফোনে আছে, নেট এলে যাবে</div>':'<div class="st del">✖ বাদ দেওয়া</div>';
+    let act='';
+    if(x._st==='pend'&&x.name===NAME)act='<button class="mini" onclick="delLocal(\''+x.id+'\')">মুছুন</button>';
+    if(MKEY&&x._st==='ok')act='<button class="mini" onclick="delEntry(\''+x.id+'\')">বাদ দিন</button>';
+    if(MKEY&&x._st==='del')act='<button class="mini" onclick="delEntry(\''+x.id+'\',1)">ফিরিয়ে আনুন</button>';
+    return '<div class="ent'+(x._st==='del'?' deleted':'')+'">'+img+'<div class="t"><b>'+esc(x.base||x.sku)+'</b>'+esc(x.code)+' · '+esc(x.unit)+' · <b style="display:inline;color:var(--pri)">'+x.qty+' পিস</b><br>MFG: '+(dmy(x.mfg)||'—')+' · ব্যাচ: '+(esc(x.batch)||'—')+'<br>👤 '+esc(x.name)+' · '+dmy(x.created).slice(0,5)+' '+tm(x.created)+st+act+'</div></div>';
+  }).join(''):'<div class="muted">কোনো এন্ট্রি নেই</div>';
+}
+function monChanged(){renderList();refresh(false);}
+
+// ===== এক্সেল (মাস আপলোড ফরম্যাট, ছবিসহ) =====
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){const enc=new TextEncoder();const parts=[],cent=[];let off=0;
+  for(const f of files){const name=enc.encode(f.name);const data=typeof f.data==='string'?enc.encode(f.data):f.data;const crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cent.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length;}
+  let cs=0;cent.forEach(x=>cs+=x.length);
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cent,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+const xe=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
+const colL=i=>String.fromCharCode(65+i);
+function cS(r,c,v,s){return '<c r="'+colL(c)+r+'" t="inlineStr" s="'+s+'"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';}
+function cN(r,c,v,s){return '<c r="'+colL(c)+r+'" s="'+s+'"><v>'+v+'</v></c>';}
+function serial(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m)return null;return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000);}
+function b64bytes(b){const s=atob(b);const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+function imgSize(b64){return new Promise(res=>{const im=new Image();im.onload=()=>res([im.naturalWidth,im.naturalHeight]);im.onerror=()=>res([4,3]);im.src='data:image/jpeg;base64,'+b64;});}
+
+async function exportXlsx(){
+  const m=$('mon').value||thisMonth();
+  const rows=monthRows(m).filter(x=>x._st!=='del').sort((a,b)=>a.created<b.created?-1:1);
+  if(!rows.length){toast('এই মাসে কোনো এন্ট্রি নেই');return;}
+  const btn=$('xBtn');btn.disabled=true;
+  const imgs=[];let miss=0;
+  for(let i=0;i<rows.length;i++){
+    btn.textContent='⏳ ছবি আনা হচ্ছে '+bn(i+1)+'/'+bn(rows.length);
+    const x=rows[i];let b=null;
+    try{
+      if(x._st==='pend'){const o=await obGet(x.id);b=o&&o.photo;}
+      else if(x.photoId){const j=await apiGet({a:'photo',id:x.photoId});if(j.ok)b=j.b64;}
+    }catch(e){}
+    if(!b&&x.thumb)b=x.thumb;           // ইন্টারনেট না থাকলে ছোট ছবি
+    if(!b)miss++;
+    imgs.push(b);
+  }
+  btn.textContent='⏳ এক্সেল তৈরি হচ্ছে…';
+  const H=['SL. #','TOWN NAME','Material Code','SKU Name','MFG. UNIT','MFG. Date','BATCH CODE','PACK SHORT QUANTITY\n(IN PC)','PICTURE'];
+  let sd='<row r="1" ht="48" customHeight="1">'+H.map((h,i)=>cS(1,i,h,1)).join('')+'</row>';
+  const media=[],anchors=[];
+  for(let i=0;i<rows.length;i++){const x=rows[i],r=i+2;const ds=serial(x.mfg);
+    sd+='<row r="'+r+'" ht="96" customHeight="1">'+cN(r,0,i+1,2)+cS(r,1,TOWN,2)+cS(r,2,x.code,2)+cS(r,3,x.sku,4)+cS(r,4,x.unit,2)+(ds!=null?cN(r,5,ds,3):cS(r,5,x.mfg||'',2))+cS(r,6,x.batch,2)+cN(r,7,+x.qty||0,2)+cS(r,8,'',2)+'</row>';
+    if(imgs[i]){const n=media.length+1;const [w,h]=await imgSize(imgs[i]);const sc=Math.min(150/w,118/h);const cx=Math.round(w*sc*9525),cy=Math.round(h*sc*9525);
+      media.push({name:'xl/media/image'+n+'.jpeg',data:b64bytes(imgs[i])});
+      anchors.push('<xdr:oneCellAnchor><xdr:from><xdr:col>8</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>'+(r-1)+'</xdr:row><xdr:rowOff>19050</xdr:rowOff></xdr:from><xdr:ext cx="'+cx+'" cy="'+cy+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(n+1)+'" name="Picture '+n+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+n+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>');}
+  }
+  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const cols='<cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="12" customWidth="1"/><col min="3" max="3" width="13" customWidth="1"/><col min="4" max="4" width="42" customWidth="1"/><col min="5" max="5" width="12" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/><col min="7" max="7" width="12" customWidth="1"/><col min="8" max="8" width="14" customWidth="1"/><col min="9" max="9" width="23" customWidth="1"/></cols>';
+  const sheet1='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet '+NS+'><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+cols+'<sheetData>'+sd+'</sheetData><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>'+(media.length?'<drawing r:id="rId1"/>':'')+'</worksheet>';
+  // দ্বিতীয় শিট: কে এন্ট্রি দিয়েছে
+  const H2=['SL. #','Material Code','SKU Name','QTY (PC)','Entry By','Entry Time','Reached Office'];
+  let s2='<row r="1">'+H2.map((h,i)=>cS(1,i,h,1)).join('')+'</row>';
+  rows.forEach((x,i)=>{const r=i+2;s2+='<row r="'+r+'">'+cN(r,0,i+1,2)+cS(r,1,x.code,2)+cS(r,2,x.sku,4)+cN(r,3,+x.qty||0,2)+cS(r,4,x.name,4)+cS(r,5,dmy(x.created)+' '+tm(x.created),2)+cS(r,6,x._st==='ok'?dmy(x.synced)+' '+tm(x.synced):'পাঠানো বাকি',2)+'</row>';});
+  const sheet2='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet '+NS+'><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="13" customWidth="1"/><col min="3" max="3" width="42" customWidth="1"/><col min="4" max="4" width="10" customWidth="1"/><col min="5" max="5" width="22" customWidth="1"/><col min="6" max="7" width="17" customWidth="1"/></cols><sheetData>'+s2+'</sheetData></worksheet>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const files=[
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+(media.length?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':'')+'</Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook '+NS+'><sheets><sheet name="New Pack Shortage Claim Format" sheetId="1" r:id="rId1"/><sheet name="Entry Details" sheetId="2" r:id="rId2"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:styles},
+    {name:'xl/worksheets/sheet1.xml',data:sheet1},
+    {name:'xl/worksheets/sheet2.xml',data:sheet2}
+  ];
+  if(media.length){
+    files.push({name:'xl/worksheets/_rels/sheet1.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>'});
+    files.push({name:'xl/drawings/drawing1.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+anchors.join('')+'</xdr:wsDr>'});
+    files.push({name:'xl/drawings/_rels/drawing1.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+media.map((x,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image'+(i+1)+'.jpeg"/>').join('')+'</Relationships>'});
+    media.forEach(x=>files.push(x));
+  }
+  const blob=zip(files);
+  const [yy,mm]=m.split('-');
+  const fname='Mass Upload Template_Short Pack shortage '+MONE[+mm-1]+' '+yy+' MDP Town.xlsx';
+  btn.disabled=false;btn.textContent='📥 মাস আপলোড এক্সেল (ছবিসহ)';
+  if(miss)toast(bn(miss)+'টা এন্ট্রির ছবি আনা যায়নি (ইন্টারনেট দেখুন)',4000);
+  saveBlob(blob,fname);
+}
+function saveBlob(blob,fname){
+  const file=new File([blob],fname,{type:blob.type});
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML='<div class="card"><h2>এক্সেল তৈরি হয়েছে</h2><div class="muted" style="margin-bottom:10px">'+esc(fname)+'</div><button class="btn" id="ovDl">💾 ফোনে সেভ করুন</button><div style="height:8px"></div>'+(navigator.canShare&&navigator.canShare({files:[file]})?'<button class="btn acc" id="ovSh">📤 হোয়াটসঅ্যাপ / অন্যভাবে পাঠান</button><div style="height:8px"></div>':'')+'<button class="btn sec" id="ovX">বন্ধ</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#ovDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('ডাউনলোড ফোল্ডারে সেভ হয়েছে');};
+  const sh=ov.querySelector('#ovSh');if(sh)sh.onclick=()=>navigator.share({files:[file],title:fname}).catch(()=>{});
+  ov.querySelector('#ovX').onclick=()=>ov.remove();
+}
+
+// ===== নেভিগেশন =====
+function go(v){view=v;['Add','List','Set'].forEach(x=>{$('v'+x).classList.toggle('hide',x!==v);$('t'+x).classList.toggle('on',x===v);});
+  if(v==='List'){renderList();refresh(false);}
+  if(v==='Set'){$('nmEdit').value=NAME;showProdInfo();showMaster();}
+  window.scrollTo(0,0);}
+function start(){
+  if(!NAME){$('vName').classList.remove('hide');$('nav').classList.add('hide');return;}
+  $('vName').classList.add('hide');$('nav').classList.remove('hide');go(view);
+}
+
+window.addEventListener('online',()=>{netOK=true;updNet();cycle();});
+window.addEventListener('offline',()=>{netOK=false;updNet();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cycle();});
+
+(async function init(){
+  $('ver').textContent=VER;fillUnits();$('mon').value=thisMonth();
+  const mh=/#m=([^&]+)/.exec(location.hash);if(mh){$('mKey').value=decodeURIComponent(mh[1]);history.replaceState(null,'',location.pathname);setTimeout(setMaster,500);}
+  start();
+  loadPend().then(()=>{if(view==='List')renderList();}).catch(()=>toast('ফোনের স্টোরেজ খোলা যায়নি'));
+  loadProducts(false);cycle();
+  setInterval(()=>{if(!document.hidden)cycle();},30000);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
