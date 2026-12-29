@@ -170,14 +170,39 @@ td.r,th.r{text-align:right}
     <div class="box b2"><b id="bQ">0</b><small>মোট পিস</small></div>
     <div class="box b3"><b id="bP">0</b><small>পাঠানো বাকি</small></div>
   </div>
-  <button class="btn" id="xBtn" onclick="exportXlsx()" style="margin-bottom:14px">📥 মাস আপলোড এক্সেল (ছবিসহ)</button>
+  <button class="btn sec" onclick="go('Rep')" style="margin-bottom:14px">📑 রিপোর্ট ও এক্সপোর্ট →</button>
   <div class="card"><h2><span class="ic">👤</span>কে কয়টা এন্ট্রি দিয়েছে</h2><table id="tWho"></table></div>
   <div class="card"><h2><span class="ic">📊</span>প্রোডাক্ট অনুযায়ী</h2><table id="tProd"></table></div>
   <div class="card"><h2><span class="ic">🧾</span>সব এন্ট্রি</h2><div id="eList"></div></div>
 </section>
 
-<!-- সেটিংস -->
-<section id="vSet" class="hide">
+<!-- রিপোর্ট -->
+<section id="vRep" class="hide">
+  <div class="card">
+    <h2><span class="ic">📑</span>রিপোর্ট</h2>
+    <div class="row">
+      <div><label style="margin-top:4px">মাস</label><input id="rMon" type="month" onchange="repMonChanged()"></div>
+      <div><label style="margin-top:4px">কার এন্ট্রি</label><select id="rWho" onchange="renderRep()"></select></div>
+    </div>
+  </div>
+  <div class="boxes">
+    <div class="box b1"><b id="rN">0</b><small>এন্ট্রি</small></div>
+    <div class="box b2"><b id="rQ">0</b><small>মোট পিস</small></div>
+    <div class="box b3"><b id="rP">0</b><small>প্রোডাক্ট</small></div>
+  </div>
+  <div class="card">
+    <h2><span class="ic">📤</span>এক্সপোর্ট</h2>
+    <button class="btn" id="xBtn" onclick="exportXlsx()">📊 এক্সেল — মাস আপলোড ফরম্যাট</button>
+    <div style="height:10px"></div>
+    <button class="btn acc" id="pBtn" onclick="exportPdf()">📄 PDF — ছবিসহ রিপোর্ট</button>
+    <div class="hint">💡<span>তৈরি হলে "ফোনে সেভ" বা "হোয়াটসঅ্যাপে পাঠান" বাছতে পারবেন। এক্সেলের প্রথম শিট হুবহু মাস আপলোড ফরম্যাটে — কপি করে টেমপ্লেটে বসাতে পারবেন।</span></div>
+  </div>
+  <div class="card"><h2><span class="ic">🏭</span>MFG ইউনিট অনুযায়ী</h2><table id="rUnit"></table></div>
+  <div class="card"><h2><span class="ic">📅</span>তারিখ অনুযায়ী</h2><table id="rDate"></table></div>
+  <div class="card"><h2><span class="ic">👤</span>কে কয়টা এন্ট্রি দিয়েছে</h2><table id="rWhoT"></table></div>
+</section>
+
+<!-- সেটিংস --><section id="vSet" class="hide">
   <div class="card">
     <h2><span class="ic">👤</span>আমার নাম</h2>
     <input id="nmEdit" maxlength="40">
@@ -208,11 +233,12 @@ td.r,th.r{text-align:right}
 <nav id="nav" class="hide">
   <button id="tAdd" onclick="go('Add')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>এন্ট্রি</button>
   <button id="tList" onclick="go('List')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>তালিকা</button>
+  <button id="tRep" onclick="go('Rep')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>রিপোর্ট</button>
   <button id="tSet" onclick="go('Set')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>সেটিংস</button>
 </nav>
 
 <script>
-const VER='1.1';
+const VER='1.2';
 const DEF_CONN='https://script.google.com/macros/s/AKfycbz9DbRF4Q4ZZHtLax-LSzra0CYD6bNG35zfcJPQaw8nQe5TgaA6GV8AVHYv4S9xaVJQ/exec';
 const UNITS=['KGF-PP','KGF-SOAP','ARCS','ARCM','TSL','MFPL','ASTECH','Haque & Company','IFG'];
 const TOWN='Modhupur';
@@ -286,7 +312,7 @@ function showProdInfo(){$('pInfo').textContent=PROD.list.length?('মোট '+bn
 
 let lastRefresh='';
 async function refresh(manual){
-  const m=$('mon').value||thisMonth();
+  const m=(view==='Rep'?$('rMon').value:$('mon').value)||thisMonth();
   const c=CACHE[m]||{rev:0,items:{},del:[]};
   try{
     const j=await apiGet({a:'list',m,since:c.rev});
@@ -300,7 +326,7 @@ async function refresh(manual){
       if(manual)toast('আপডেট হয়েছে');
     }
   }catch(e){netOK=false;if(manual)toast('ইন্টারনেট নেই — ফোনে থাকা তথ্য দেখাচ্ছে');}
-  updNet();if(view==='List')renderList();
+  updNet();if(view==='List')renderList();if(view==='Rep')renderRep();
 }
 
 async function cycle(){await flush();await refresh(false);}
@@ -425,23 +451,28 @@ function serial(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m)ret
 function b64bytes(b){const s=atob(b);const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
 function imgSize(b64){return new Promise(res=>{const im=new Image();im.onload=()=>res([im.naturalWidth,im.naturalHeight]);im.onerror=()=>res([4,3]);im.src='data:image/jpeg;base64,'+b64;});}
 
-async function exportXlsx(){
-  const m=$('mon').value||thisMonth();
-  const rows=monthRows(m).filter(x=>x._st!=='del').sort((a,b)=>a.created<b.created?-1:1);
-  if(!rows.length){toast('এই মাসে কোনো এন্ট্রি নেই');return;}
-  const btn=$('xBtn');btn.disabled=true;
+const PHC={};
+async function getPhotos(rows,btn){
   const imgs=[];let miss=0;
   for(let i=0;i<rows.length;i++){
     btn.textContent='⏳ ছবি আনা হচ্ছে '+bn(i+1)+'/'+bn(rows.length);
-    const x=rows[i];let b=null;
-    try{
+    const x=rows[i];let b=PHC[x.id]||null;
+    if(!b){try{
       if(x._st==='pend'){const o=await obGet(x.id);b=o&&o.photo;}
-      else if(x.photoId){const j=await apiGet({a:'photo',id:x.photoId});if(j.ok)b=j.b64;}
-    }catch(e){}
+      else if(x.photoId){const j=await apiGet({a:'photo',id:x.photoId});if(j.ok){b=j.b64;PHC[x.id]=b;}}
+    }catch(e){}}
     if(!b&&x.thumb)b=x.thumb;           // ইন্টারনেট না থাকলে ছোট ছবি
     if(!b)miss++;
     imgs.push(b);
   }
+  return {imgs,miss};
+}
+async function exportXlsx(){
+  const m=$('rMon').value||thisMonth();
+  const rows=repRows();
+  if(!rows.length){toast('এই মাসে কোনো এন্ট্রি নেই');return;}
+  const btn=$('xBtn');btn.disabled=true;
+  const {imgs,miss}=await getPhotos(rows,btn);
   btn.textContent='⏳ এক্সেল তৈরি হচ্ছে…';
   const H=['SL. #','TOWN NAME','Material Code','SKU Name','MFG. UNIT','MFG. Date','BATCH CODE','PACK SHORT QUANTITY\n(IN PC)','PICTURE'];
   let sd='<row r="1" ht="48" customHeight="1">'+H.map((h,i)=>cS(1,i,h,1)).join('')+'</row>';
@@ -486,16 +517,112 @@ async function exportXlsx(){
 function saveBlob(blob,fname){
   const file=new File([blob],fname,{type:blob.type});
   const ov=document.createElement('div');ov.className='ov';
-  ov.innerHTML='<div class="card"><h2>এক্সেল তৈরি হয়েছে</h2><div class="muted" style="margin-bottom:10px">'+esc(fname)+'</div><button class="btn" id="ovDl">💾 ফোনে সেভ করুন</button><div style="height:8px"></div>'+(navigator.canShare&&navigator.canShare({files:[file]})?'<button class="btn acc" id="ovSh">📤 হোয়াটসঅ্যাপ / অন্যভাবে পাঠান</button><div style="height:8px"></div>':'')+'<button class="btn sec" id="ovX">বন্ধ</button></div>';
+  ov.innerHTML='<div class="card"><h2>✅ ফাইল তৈরি হয়েছে</h2><div class="muted" style="margin-bottom:10px">'+esc(fname)+'</div><button class="btn" id="ovDl">💾 ফোনে সেভ করুন</button><div style="height:8px"></div>'+(navigator.canShare&&navigator.canShare({files:[file]})?'<button class="btn acc" id="ovSh">📤 হোয়াটসঅ্যাপ / অন্যভাবে পাঠান</button><div style="height:8px"></div>':'')+'<button class="btn sec" id="ovX">বন্ধ</button></div>';
   document.body.appendChild(ov);
   ov.querySelector('#ovDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('ডাউনলোড ফোল্ডারে সেভ হয়েছে');};
   const sh=ov.querySelector('#ovSh');if(sh)sh.onclick=()=>navigator.share({files:[file],title:fname}).catch(()=>{});
   ov.querySelector('#ovX').onclick=()=>ov.remove();
 }
 
+// ===== রিপোর্ট =====
+function repRows(){
+  const m=$('rMon').value||thisMonth(),w=$('rWho').value;
+  return monthRows(m).filter(x=>x._st!=='del'&&(!w||x.name===w)).sort((a,b)=>a.created<b.created?-1:1);
+}
+function repMonChanged(){$('rWho').value='';renderRep();refresh(false);}
+function renderRep(){
+  const m=$('rMon').value||thisMonth();
+  const all=monthRows(m).filter(x=>x._st!=='del');
+  const names=[...new Set(all.map(x=>x.name))].sort();
+  const sel=$('rWho').value;
+  $('rWho').innerHTML='<option value="">সবাই</option>'+names.map(n=>'<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>').join('');
+  const rows=repRows();
+  $('rN').textContent=bn(rows.length);$('rQ').textContent=bn(rows.reduce((s,x)=>s+(+x.qty||0),0));$('rP').textContent=bn(new Set(rows.map(x=>x.code)).size);
+  const grp=(key)=>{const G={};for(const x of rows){const k=key(x)||'—';const g=G[k]=G[k]||{n:0,q:0};g.n++;g.q+=+x.qty||0;}return G;};
+  const tbl=(G,h,sort)=>{const e=Object.entries(G);if(!e.length)return '<tr><td class="muted">এই মাসে কোনো এন্ট্রি নেই</td></tr>';e.sort(sort);return '<tr><th>'+h+'</th><th class="r">এন্ট্রি</th><th class="r">পিস</th></tr>'+e.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="r">'+v.n+'</td><td class="r">'+v.q+'</td></tr>').join('');};
+  $('rUnit').innerHTML=tbl(grp(x=>x.unit),'ইউনিট',(a,b)=>b[1].q-a[1].q);
+  $('rDate').innerHTML=tbl(grp(x=>dmy(x.created)),'তারিখ',(a,b)=>{const f=s=>s.split('/').reverse().join('');return f(a[0])<f(b[0])?-1:1;});
+  $('rWhoT').innerHTML=tbl(grp(x=>x.name),'নাম',(a,b)=>b[1].n-a[1].n);
+}
+
+// ===== PDF (ছবিসহ, A4 landscape) =====
+function loadB64(b64){return new Promise(res=>{if(!b64){res(null);return;}const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/jpeg;base64,'+b64;});}
+function wrapText(g,txt,maxW,maxLines){const words=String(txt||'').split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width<=maxW)cur=t;else{if(cur)lines.push(cur);cur=w;}}if(cur)lines.push(cur);if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].replace(/.{0,2}$/,'…');}return lines;}
+function pdfFromJpegs(pages){
+  // pages: [{w,h,bytes}] — প্রতিটা পেজ A4 landscape (842x595 pt) জুড়ে একটা JPEG
+  const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const n=pages.length;const obj=(id,body)=>{offs[id]=len;push(id+' 0 obj\n');body();push('\nendobj\n');};
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push('<< /Type /Pages /Count '+n+' /Kids ['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+'] >>'));
+  pages.forEach((p,i)=>{const pid=3+i*3,iid=pid+1,cid=pid+2;
+    obj(pid,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im'+i+' '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>'));
+    obj(iid,()=>{push('<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.bytes.length+' >>\nstream\n');push(p.bytes);push('\nendstream');});
+    const cs='q 842 0 0 595 0 0 cm /Im'+i+' Do Q';
+    obj(cid,()=>push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+  });
+  const xref=len;const tot=3+n*3;
+  let x='xref\n0 '+tot+'\n0000000000 65535 f \n';for(let i=1;i<tot;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+'trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function exportPdf(){
+  const rows=repRows();
+  if(!rows.length){toast('এই মাসে কোনো এন্ট্রি নেই');return;}
+  const btn=$('pBtn');btn.disabled=true;
+  const {imgs,miss}=await getPhotos(rows,btn);
+  btn.textContent='⏳ PDF তৈরি হচ্ছে…';
+  const m=$('rMon').value||thisMonth();const [yy,mm]=m.split('-');const who=$('rWho').value;
+  const W=1684,H=1190,S=2;                 // ২ গুণ রেজোলিউশন (A4 landscape)
+  const M=40*S/2,top0=150,rowH=150,perPage=6;
+  const cols=[['SL',50],['Material Code',150],['SKU Name',390],['MFG Unit',120],['MFG Date',130],['Batch',130],['Qty (PC)',100],['Entry By',190],['Picture',344]];
+  const font=(sz,b)=>(b?'700 ':'')+sz+"px 'Noto Sans Bengali','Hind Siliguri','Segoe UI',Arial,sans-serif";
+  const totQ=rows.reduce((s,x)=>s+(+x.qty||0),0);const pages=[];const np=Math.ceil(rows.length/perPage);
+  for(let p=0;p<np;p++){
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);
+    // হেডার
+    const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#0E498F');gr.addColorStop(1,'#082d5a');g.fillStyle=gr;g.fillRect(0,0,W,96);
+    g.fillStyle='#fff';g.font=font(34,1);g.textBaseline='middle';g.fillText('Pack Shortage Claim — Modhupur Town',M,40);
+    g.font=font(22);g.fillText(MONE[+mm-1]+' '+yy+(who?' · '+who:'')+' · মোট এন্ট্রি '+rows.length+' · মোট '+totQ+' পিস',M,76);
+    g.textAlign='right';g.fillText('পেজ '+(p+1)+'/'+np,W-M,40);g.textAlign='left';
+    // কলাম হেডার
+    let x=M;const y0=top0-38;g.fillStyle='#e8eef7';g.fillRect(M,y0,W-2*M,38);
+    g.fillStyle='#16202c';g.font=font(19,1);
+    for(const [h,w] of cols){g.fillText(h,x+8,y0+19);x+=w;}
+    // লাইন
+    for(let i=0;i<perPage;i++){
+      const ri=p*perPage+i;if(ri>=rows.length)break;const r=rows[ri];const y=top0+i*rowH;
+      if(i%2){g.fillStyle='#f7f9fc';g.fillRect(M,y,W-2*M,rowH);}
+      g.strokeStyle='#dfe5ee';g.lineWidth=1.5;g.beginPath();g.moveTo(M,y+rowH);g.lineTo(W-M,y+rowH);g.stroke();
+      g.fillStyle='#16202c';g.font=font(20);
+      const vals=[String(ri+1),r.code,null,r.unit,dmy(r.mfg)||'—',r.batch||'—',String(r.qty),r.name];
+      x=M;const cy=y+rowH/2;
+      vals.forEach((v,k)=>{const w=cols[k][1];
+        if(k===2){g.font=font(19,1);const ln=wrapText(g,r.sku,w-16,3);g.fillText(ln[0]||'',x+8,cy-((ln.length-1)*13));for(let q=1;q<ln.length;q++)g.fillText(ln[q],x+8,cy-((ln.length-1)*13)+q*26);
+          if(r.base&&r.base!==r.sku){g.font=font(15);g.fillStyle='#6b7686';g.fillText(r.base.slice(0,44),x+8,y+rowH-18);g.fillStyle='#16202c';}g.font=font(20);}
+        else if(k===6){g.font=font(24,1);g.fillStyle='#0E498F';g.fillText(v,x+8,cy);g.fillStyle='#16202c';g.font=font(20);}
+        else if(k===7){g.font=font(18);const ln=wrapText(g,v,w-16,2);ln.forEach((s,q)=>g.fillText(s,x+8,cy-((ln.length-1)*12)+q*24));g.font=font(20);}
+        else g.fillText(v,x+8,cy);
+        x+=w;});
+      const im=await loadB64(imgs[ri]);
+      if(im){const bw=cols[8][1]-20,bh=rowH-16;const sc=Math.min(bw/im.naturalWidth,bh/im.naturalHeight);const iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;g.drawImage(im,x+10+(bw-iw)/2,y+8+(bh-ih)/2,iw,ih);}
+      else{g.fillStyle='#a3acb9';g.font=font(18);g.fillText('ছবি নেই',x+20,cy);}
+    }
+    g.fillStyle='#a3acb9';g.font=font(16);g.fillText('তৈরি: '+dmy(nowStr())+' '+tm(nowStr())+' · প্যাক শর্টেজ অ্যাপ',M,H-24);
+    const d=c.toDataURL('image/jpeg',0.85).split(',')[1];pages.push({w:W,h:H,bytes:b64bytes(d)});
+  }
+  const blob=pdfFromJpegs(pages);
+  btn.disabled=false;btn.textContent='📄 PDF — ছবিসহ রিপোর্ট';
+  if(miss)toast(bn(miss)+'টা এন্ট্রির ছবি আনা যায়নি (ইন্টারনেট দেখুন)',4000);
+  saveBlob(blob,'Pack Shortage '+MONE[+mm-1]+' '+yy+(who?' - '+who:'')+'.pdf');
+}
+
 // ===== নেভিগেশন =====
-function go(v){view=v;['Add','List','Set'].forEach(x=>{$('v'+x).classList.toggle('hide',x!==v);$('t'+x).classList.toggle('on',x===v);});
+function go(v){view=v;['Add','List','Rep','Set'].forEach(x=>{$('v'+x).classList.toggle('hide',x!==v);$('t'+x).classList.toggle('on',x===v);});
   if(v==='List'){renderList();refresh(false);}
+  if(v==='Rep'){if(!$('rMon').value)$('rMon').value=$('mon').value||thisMonth();renderRep();refresh(false);}
   if(v==='Set'){$('nmEdit').value=NAME;showProdInfo();showMaster();}
   window.scrollTo(0,0);}
 function showWho(){$('who').textContent=NAME?('👤 '+NAME+(MKEY?' · 👑 মাস্টার':'')):'';}
@@ -512,7 +639,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)cycle();})
   $('ver').textContent=VER;fillUnits();$('mon').value=thisMonth();
   const mh=/#m=([^&]+)/.exec(location.hash);if(mh){$('mKey').value=decodeURIComponent(mh[1]);history.replaceState(null,'',location.pathname);setTimeout(setMaster,500);}
   start();
-  loadPend().then(()=>{if(view==='List')renderList();}).catch(()=>toast('ফোনের স্টোরেজ খোলা যায়নি'));
+  loadPend().then(()=>{if(view==='List')renderList();if(view==='Rep')renderRep();}).catch(()=>toast('ফোনের স্টোরেজ খোলা যায়নি'));
   loadProducts(false);cycle();
   setInterval(()=>{if(!document.hidden)cycle();},30000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
