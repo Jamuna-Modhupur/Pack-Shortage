@@ -97,7 +97,22 @@ td.r,th.r{text-align:right}
 .edinfo{text-align:center;font-size:12px;opacity:.7;padding:2px 0 6px}
 .edact{display:flex;gap:10px;padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
 .edact .btn.sec{background:#1c2738;color:#fff}
-</style></head>
+.pv{position:fixed;inset:0;z-index:45;background:#e9edf3;display:flex;flex-direction:column}
+.pvtop{background:linear-gradient(135deg,var(--pri) 0%,var(--deep) 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(8,45,90,.25)}
+.pvx,.pvz{border:0;background:rgba(255,255,255,.16);color:#fff;width:40px;height:40px;border-radius:12px;font-size:20px;font-weight:700;flex:none;font-family:inherit}
+.pvt{flex:1;min-width:0;line-height:1.25}.pvt b{display:block;font-size:15px}.pvt small{display:block;font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 10px}
+.pvpage{display:block;width:100%;max-width:none;margin:0 auto 12px;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(16,32,60,.18)}
+.pvnote{font-size:12.5px;color:var(--mut);background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.pvxl{overflow:auto;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(16,32,60,.12)}
+.pvxl table{font-size:12px;min-width:760px;border-collapse:collapse}
+.pvxl th{background:#d9e5f4;color:#16202c;font-size:11.5px;font-weight:700;text-align:center;border:1px solid #b9c8dc;padding:7px 5px}
+.pvxl td{border:1px solid #dde3ec;padding:6px 5px;text-align:center;vertical-align:middle}
+.pvxl td.l{text-align:left}.pvxl img{width:64px;height:52px;object-fit:cover;border-radius:6px;display:block;margin:0 auto}
+.pvxl tr.tot td{background:#fff7e0;font-weight:700}
+.pvbar{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px rgba(16,32,60,.08)}
+.pvbar .btn{padding:13px 10px;font-size:15px}
+</style>
 <body>
 <header>
   <div class="logo"><svg width="24" height="24" viewBox="0 0 100 100"><path d="M50 8 88 26v48L50 92 12 74V26z" fill="#d39e17"/><path d="M50 8 88 26 50 44 12 26z" fill="#f2c14e"/><rect x="38" y="52" width="24" height="20" rx="3" fill="#0E498F"/><path d="M43 62h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div>
@@ -202,10 +217,10 @@ td.r,th.r{text-align:right}
   </div>
   <div class="card">
     <h2><span class="ic">📤</span>এক্সপোর্ট</h2>
-    <button class="btn" id="xBtn" onclick="exportXlsx()">📊 এক্সেল — মাস আপলোড ফরম্যাট</button>
+    <button class="btn" id="xBtn" onclick="exportXlsx()">📊 এক্সেল দেখুন ও শেয়ার</button>
     <div style="height:10px"></div>
-    <button class="btn acc" id="pBtn" onclick="exportPdf()">📄 PDF — ছবিসহ রিপোর্ট</button>
-    <div class="hint">💡<span>তৈরি হলে "ফোনে সেভ" বা "হোয়াটসঅ্যাপে পাঠান" বাছতে পারবেন। এক্সেলের প্রথম শিট হুবহু মাস আপলোড ফরম্যাটে — কপি করে টেমপ্লেটে বসাতে পারবেন।</span></div>
+    <button class="btn acc" id="pBtn" onclick="exportPdf()">📄 PDF দেখুন ও শেয়ার</button>
+    <div class="hint">💡<span>চাপলে আগে পুরো রিপোর্টটা অ্যাপের ভেতরেই দেখাবে — দেখে নিয়ে নিচের বোতাম থেকে সেভ বা হোয়াটসঅ্যাপে শেয়ার করবেন। এক্সেলের প্রথম শিট হুবহু মাস আপলোড ফরম্যাটে — কপি করে টেমপ্লেটে বসাতে পারবেন।</span></div>
   </div>
   <div class="card"><h2><span class="ic">🏭</span>MFG ইউনিট অনুযায়ী</h2><table id="rUnit"></table></div>
   <div class="card"><h2><span class="ic">📅</span>তারিখ অনুযায়ী</h2><table id="rDate"></table></div>
@@ -260,7 +275,7 @@ td.r,th.r{text-align:right}
 </nav>
 
 <script>
-const VER='1.3';
+const VER='1.4';
 const DEF_CONN='https://script.google.com/macros/s/AKfycbz9DbRF4Q4ZZHtLax-LSzra0CYD6bNG35zfcJPQaw8nQe5TgaA6GV8AVHYv4S9xaVJQ/exec';
 const UNITS=['KGF-PP','KGF-SOAP','ARCS','ARCM','TSL','MFPL','ASTECH','Haque & Company','IFG'];
 const TOWN='Modhupur';
@@ -593,9 +608,33 @@ async function exportXlsx(){
   const blob=zip(files);
   const [yy,mm]=m.split('-');
   const fname='Mass Upload Template_Short Pack shortage '+MONE[+mm-1]+' '+yy+' MDP Town.xlsx';
-  btn.disabled=false;btn.textContent='📥 মাস আপলোড এক্সেল (ছবিসহ)';
+  btn.disabled=false;btn.textContent='📊 এক্সেল দেখুন ও শেয়ার';
   if(miss)toast(bn(miss)+'টা এন্ট্রির ছবি আনা যায়নি (ইন্টারনেট দেখুন)',4000);
-  saveBlob(blob,fname);
+  showPreview(blob,fname,xlsxPreview(rows,imgs),false);
+}
+// ===== ভিউ (আগে দেখুন, তারপর সেভ / শেয়ার) =====
+function dlBlob(blob,fname){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('💾 ডাউনলোড ফোল্ডারে সেভ হয়েছে');}
+function shareBlob(blob,fname){const file=new File([blob],fname,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:fname}).catch(()=>{});
+  else{dlBlob(blob,fname);toast('এই ফোনে সরাসরি শেয়ার হয় না — সেভ করা হলো, ফাইল থেকে পাঠান',4000);}}
+let PVZ=100;
+function showPreview(blob,fname,html,isPdf){
+  const old=$('pv');if(old)old.remove();PVZ=100;
+  const ov=document.createElement('div');ov.id='pv';ov.className='pv';
+  ov.innerHTML='<div class="pvtop"><button class="pvx" id="pvX">←</button><div class="pvt"><b>'+(isPdf?'📄 PDF রিপোর্ট':'📊 এক্সেল (মাস আপলোড ফরম্যাট)')+'</b><small>'+esc(fname)+' · '+Math.round(blob.size/1024)+' KB</small></div>'+(isPdf?'<button class="pvz" id="pvM">−</button><button class="pvz" id="pvP">+</button>':'')+'</div>'+
+    '<div class="pvbody" id="pvB">'+html+'</div>'+
+    '<div class="pvbar"><button class="btn sec" id="pvS">💾 সেভ</button><button class="btn acc" id="pvH">📤 শেয়ার / হোয়াটসঅ্যাপ</button></div>';
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const close=()=>{ov.remove();document.body.style.overflow='';};
+  $('pvX').onclick=close;$('pvS').onclick=()=>dlBlob(blob,fname);$('pvH').onclick=()=>shareBlob(blob,fname);
+  if(isPdf){const z=d=>{PVZ=Math.min(300,Math.max(100,PVZ+d));ov.querySelectorAll('.pvpage').forEach(im=>im.style.width=PVZ+'%');};$('pvM').onclick=()=>z(-50);$('pvP').onclick=()=>z(50);}
+  history.pushState({pv:1},'');const onBack=()=>{close();window.removeEventListener('popstate',onBack);};window.addEventListener('popstate',onBack);
+}
+function xlsxPreview(rows,imgs){
+  const H=['SL. #','TOWN NAME','Material Code','SKU Name','MFG. UNIT','MFG. Date','BATCH CODE','PACK SHORT QTY (PC)','PICTURE'];
+  return '<div class="pvnote">প্রথম শিট "New Pack Shortage Claim Format" — হুবহু মাস আপলোড ফরম্যাট। দ্বিতীয় শিটে কে কখন এন্ট্রি দিয়েছে।</div><div class="pvxl"><table><tr>'+H.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+
+    rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+TOWN+'</td><td>'+esc(x.code)+'</td><td class="l">'+esc(x.sku)+'</td><td>'+esc(x.unit)+'</td><td>'+(dmy(x.mfg)||'')+'</td><td>'+esc(x.batch)+'</td><td><b>'+x.qty+'</b></td><td>'+(imgs[i]?'<img src="data:image/jpeg;base64,'+(x.thumb||imgs[i])+'">':'')+'</td></tr>').join('')+
+    '<tr class="tot"><td colspan="7">মোট</td><td><b>'+rows.reduce((s,x)=>s+(+x.qty||0),0)+'</b></td><td></td></tr></table></div>';
 }
 function saveBlob(blob,fname){
   const file=new File([blob],fname,{type:blob.type});
@@ -661,7 +700,7 @@ async function exportPdf(){
   const M=40*S/2,top0=150,rowH=150,perPage=6;
   const cols=[['SL',50],['Material Code',150],['SKU Name',390],['MFG Unit',120],['MFG Date',130],['Batch',130],['Qty (PC)',100],['Entry By',190],['Picture',344]];
   const font=(sz,b)=>(b?'700 ':'')+sz+"px 'Noto Sans Bengali','Hind Siliguri','Segoe UI',Arial,sans-serif";
-  const totQ=rows.reduce((s,x)=>s+(+x.qty||0),0);const pages=[];const np=Math.ceil(rows.length/perPage);
+  const totQ=rows.reduce((s,x)=>s+(+x.qty||0),0);const pages=[],urls=[];const np=Math.ceil(rows.length/perPage);
   for(let p=0;p<np;p++){
     const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
     g.fillStyle='#fff';g.fillRect(0,0,W,H);
@@ -694,12 +733,12 @@ async function exportPdf(){
       else{g.fillStyle='#a3acb9';g.font=font(18);g.fillText('ছবি নেই',x+20,cy);}
     }
     g.fillStyle='#a3acb9';g.font=font(16);g.fillText('তৈরি: '+dmy(nowStr())+' '+tm(nowStr())+' · প্যাক শর্টেজ অ্যাপ',M,H-24);
-    const d=c.toDataURL('image/jpeg',0.85).split(',')[1];pages.push({w:W,h:H,bytes:b64bytes(d)});
+    const du=c.toDataURL('image/jpeg',0.85);urls.push(du);const d=du.split(',')[1];pages.push({w:W,h:H,bytes:b64bytes(d)});
   }
   const blob=pdfFromJpegs(pages);
-  btn.disabled=false;btn.textContent='📄 PDF — ছবিসহ রিপোর্ট';
+  btn.disabled=false;btn.textContent='📄 PDF দেখুন ও শেয়ার';
   if(miss)toast(bn(miss)+'টা এন্ট্রির ছবি আনা যায়নি (ইন্টারনেট দেখুন)',4000);
-  saveBlob(blob,'Pack Shortage '+MONE[+mm-1]+' '+yy+(who?' - '+who:'')+'.pdf');
+  showPreview(blob,'Pack Shortage '+MONE[+mm-1]+' '+yy+(who?' - '+who:'')+'.pdf',urls.map(u=>'<img class="pvpage" src="'+u+'">').join(''),true);
 }
 
 // ===== নেভিগেশন =====
