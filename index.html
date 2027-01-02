@@ -124,6 +124,8 @@ td.r,th.r{text-align:right}
 .cit{padding:13px 0;border-bottom:1px solid #eef1f6}.cit:last-of-type{border-bottom:0}.cil{font-weight:600;font-size:15px;margin-bottom:9px}.cil small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:2px}
 .cib{display:flex;gap:10px}.cib button{flex:1;padding:13px 6px;border-radius:13px;border:1.5px solid var(--line);background:#f8fafd;font-family:inherit;font-size:15.5px;font-weight:700;color:var(--mut)}
 .cib .y.on{background:var(--ok);border-color:var(--ok);color:#fff}.cib .n.on{background:var(--bad);border-color:var(--bad);color:#fff}.cit input{margin-top:9px}
+.carl{font-size:13px;font-weight:600;color:var(--mut);margin:11px 0 6px}.carl .req{color:var(--bad)}.cars{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.cars button{height:44px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:17px;font-weight:700;color:var(--txt);padding:0}.cars .on{background:var(--bad);border-color:var(--bad);color:#fff}
+.acts{display:grid;gap:7px;margin-top:9px}.acts button{padding:12px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--txt);text-align:left}.acts .on{background:var(--pri);border-color:var(--pri);color:#fff}
 .cip{display:flex;align-items:center;flex-wrap:wrap}.cip img{width:56px;height:56px;object-fit:cover;border-radius:10px;margin-top:8px}
 .mini.b{background:#e9f0fa;color:var(--pri);padding:8px 13px;font-size:13px;margin:8px 6px 0 0}.mini.b.g{background:var(--okbg);color:var(--ok)}.late{color:var(--warn)}
 textarea{width:100%;padding:13px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafd;font-family:inherit;color:var(--txt);resize:vertical}
@@ -295,7 +297,7 @@ textarea{width:100%;padding:13px 12px;font-size:16px;border:1.5px solid var(--li
 </nav>
 
 <script>
-const VER='1.6';
+const VER='1.7';
 const DEF_CONN='https://script.google.com/macros/s/AKfycbz9DbRF4Q4ZZHtLax-LSzra0CYD6bNG35zfcJPQaw8nQe5TgaA6GV8AVHYv4S9xaVJQ/exec';
 const UNITS=['KGF-PP','KGF-SOAP','ARCS','ARCM','TSL','MFPL','ASTECH','Haque & Company','IFG'];
 const TOWN='Modhupur';
@@ -812,7 +814,7 @@ const addD=(s,n)=>{const d=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)
 function block(date,per){const m=date.slice(0,7),d=+date.slice(8,10),n=dim(m);if(per==='w'){const s=Math.floor((d-1)/7)*7+1;return [s,Math.min(s+6,n)];}if(per==='f')return d<=15?[1,15]:[16,n];if(per==='m')return [1,n];return [d,d];}
 function mergeC(a,o){ // সার্ভারের তথ্যের উপর ফোনের না-পাঠানো তথ্য
   a=a?JSON.parse(JSON.stringify(a)):{id:o.id,type:o.type,date:o.date,created:o.created,name:o.name,items:{},f:{},fat:'',fby:'',deleted:''};
-  for(const k in o.items||{}){const n=o.items[k],c=a.items[k];if(c&&c.at>=n.at)continue;a.items[k]={v:n.v,why:n.why||'',by:n.by,at:n.at,ph:n.keep&&c?c.ph:'',loc:o.photos&&o.photos[k]?o.k:''};}
+  for(const k in o.items||{}){const n=o.items[k],c=a.items[k];if(c&&c.at>=n.at)continue;a.items[k]={v:n.v,why:n.why||'',by:n.by,at:n.at,cars:n.cars||[],ph:n.keep&&c?c.ph:'',loc:o.photos&&o.photos[k]?o.k:''};}
   if(o.f&&o.fat>a.fat){a.f=o.f;a.fat=o.fat;a.fby=o.name;a.date=o.date;}
   a._p=1;return a;}
 function cDoc(id){let a=CK.items[id]||null;for(const o of CP)if(o.id===id)a=mergeC(a,o);return a;}
@@ -830,7 +832,7 @@ let cBusy=false;
 async function cSync(manual){
   if(cBusy)return;cBusy=true;
   try{
-    if(CSRV<1){const j=await apiGet({a:'clist',since:CK.rev});netOK=true;if(!j.ok)throw 0;if(!j.ck){CSRV=-1;return;}CSRV=1;await cTake(j);}
+    if(CSRV<1){const j=await apiGet({a:'clist',since:CK.rev});netOK=true;if(!j.ok)throw 0;if(!(j.ck>=2)){CSRV=-1;return;}CSRV=1;await cTake(j);}
     for(const o of CP.slice()){const d=Object.assign({},o);const j=await apiPost({a:'cput',d});
       if(j&&j.ok&&j.item){CK.items[j.item.id]=j.item;await cWrite('ck',s=>s.put(j.item));await cWrite('ob',s=>s.delete(o.k));CP=CP.filter(x=>x.k!==o.k);}
       else toast('চেকলিস্ট পাঠানো যায়নি: '+(j&&j.err||'অজানা'));}
@@ -875,20 +877,38 @@ const headC=(t,s)=>'<div class="ckh"><button onclick="cBack()" aria-label="ফ�
 function itemH(k,label,sub,x){const v=x.v,late=x.at&&CF.date&&isLate(x.at,CF.date);
   return '<div class="cit" id="it_'+k+'"><div class="cil">'+esc(label)+(sub?'<small>'+esc(sub)+'</small>':'')+(x.at&&!x.ch&&x.v?'<small>👤 '+esc(x.by)+' · '+dmy(x.at).slice(0,5)+' '+tm(x.at)+(late?' · <b class="late">দেরিতে দেওয়া</b>':'')+'</small>':'')+'</div>'+
   '<div class="cib"><button class="y'+(v==='y'?' on':'')+'" onclick="setIt(\''+k+'\',\'y\')">✓ '+(isOk(k)?'ঠিক আছে':'হয়েছে')+'</button><button class="n'+(v==='n'?' on':'')+'" onclick="setIt(\''+k+'\',\'n\')">✗ '+(isOk(k)?'ঠিক নেই':'হয়নি')+'</button></div>'+
-  (v==='n'?'<input maxlength="200" placeholder="কারণ লিখুন *" value="'+esc(x.why)+'" oninput="setWhy(\''+k+'\',this.value)"><div class="cip">'+(x.pic?'<img src="data:image/jpeg;base64,'+x.pic+'" alt="">':'')+'<button class="mini b" onclick="cPick(\''+k+'\')">📷 '+(x.pic||x.ph||x.loc?'ছবি বদলান':'ছবি দিন (চাইলে)')+'</button>'+(!x.pic&&(x.ph||x.loc)?'<button class="mini b" onclick="cPhoto(\''+esc(x.ph)+'\',\''+esc(x.loc)+'\',\''+k+'\')">🖼️ ছবি দেখুন</button>':'')+'</div>':'')+'</div>';}
-function setIt(k,v){const x=CF.items[k];x.v=x.v===v?'':v;x.ch=1;if(x.v!=='n'){x.why='';x.pic='';}CF.dirty=1;renderChk();}
+  (v==='n'?(CF.t==='VH'?'<div id="cars_'+k+'">'+carH(k)+'</div>':'')+'<input maxlength="200" placeholder="কারণ লিখুন *" value="'+esc(x.why)+'" oninput="setWhy(\''+k+'\',this.value)"><div class="cip">'+(x.pic?'<img src="data:image/jpeg;base64,'+x.pic+'" alt="">':'')+'<button class="mini b" onclick="cPick(\''+k+'\')">📷 '+(x.pic||x.ph||x.loc?'ছবি বদলান':'ছবি দিন (চাইলে)')+'</button>'+(!x.pic&&(x.ph||x.loc)?'<button class="mini b" onclick="cPhoto(\''+esc(x.ph)+'\',\''+esc(x.loc)+'\',\''+k+'\')">🖼️ ছবি দেখুন</button>':'')+'</div>':'')+'</div>';}
+function setIt(k,v){const x=CF.items[k];x.v=x.v===v?'':v;x.ch=1;if(x.v!=='n'){x.why='';x.pic='';x.cars=[];}else if(CF.t==='VH'&&+CF.count===1)x.cars=[1];CF.dirty=1;CF.fch=1;renderChk();}
+// ---- কোন গাড়িতে সমস্যা ----
+const ACT={fix:'ঠিক করে লোড হয়েছে',out:'বাদ দেওয়া হয়েছে',swap:'বদলে অন্য গাড়ি এসেছে'};
+function carH(k){const n=Math.min(99,Math.round(+CF.count)||0),x=CF.items[k];if(n<1)return '<div class="muted" style="margin-top:9px">আগে উপরে গাড়ির সংখ্যা লিখুন</div>';
+  let s='<div class="carl">কোন গাড়ি? <span class="req">*</span></div><div class="cars">';for(let i=1;i<=n;i++)s+='<button class="'+(x.cars.includes(i)?'on':'')+'" onclick="togCar(\''+k+'\','+i+')">'+bn(i)+'</button>';return s+'</div>';}
+function togCar(k,i){const x=CF.items[k];x.cars=x.cars.includes(i)?x.cars.filter(q=>q!==i):x.cars.concat(i).sort((a,b)=>a-b);x.ch=1;CF.dirty=1;CF.fch=1;drawCars();}
+function badNos(items){const s=new Set();for(const k in items)if(items[k].v==='n')(items[k].cars||[]).forEach(q=>s.add(q));return [...s].sort((a,b)=>a-b);}
+function carInfo(n){return CF.cars[n]=CF.cars[n]||{p:'',a:''};}
+function badH(){const b=badNos(CF.items);if(!b.length)return '';const n=+CF.count||0;
+  return '<div class="card"><h2><span class="ic">🚚</span>সমস্যার গাড়ি</h2><div class="muted">মোট '+bn(n)+'টা · ঠিক '+bn(n-b.length)+'টা · সমস্যা '+bn(b.length)+'টা</div>'+b.map(q=>{const c=carInfo(q);
+    return '<div class="cit"><div class="cil">'+bn(q)+' নং গাড়ি<small>'+CT.VH.it.filter(i=>CF.items[i[0]].v==='n'&&CF.items[i[0]].cars.includes(q)).map(i=>esc(SHORT[i[0]])).join(', ')+'</small></div><input maxlength="60" placeholder="নম্বর প্লেট / ড্রাইভারের নাম (চাইলে)" value="'+esc(c.p)+'" oninput="carInfo('+q+').p=this.value;CF.dirty=CF.fch=1"><div class="acts" id="act_'+q+'">'+Object.keys(ACT).map(a=>'<button class="'+(c.a===a?'on':'')+'" onclick="setAct('+q+',\''+a+'\')">'+ACT[a]+'</button>').join('')+'</div></div>';}).join('')+'</div>';}
+function setAct(q,a){carInfo(q).a=a;CF.dirty=CF.fch=1;drawCars();}
+function drawCars(){for(const k in CF.items){const e=$('cars_'+k);if(e)e.innerHTML=carH(k);}const b=$('badC');if(b)b.innerHTML=badH();}
+function setCount(v){CF.count=v;CF.dirty=CF.fch=1;const n=+v||0;if(n)for(const k in CF.items){const x=CF.items[k];if(x.v!=='n')continue;const c=n===1?[1]:x.cars.filter(q=>q<=n);if(c.join()!==x.cars.join()){x.cars=c;x.ch=1;}}drawCars();}
+function vhLines(x){ // PDF ও তালিকার জন্য: প্রতি সমস্যার গাড়ি এক লাইন
+  const bad=CT.VH.it.filter(i=>iv(x,i[0])==='n'),nos=badNos(x.items),C=x.f.cars||[];
+  const L=nos.map(q=>{const c=C.find(r=>r.n===q)||{};return bn(q)+' নং গাড়ি'+(c.p?' ('+c.p+')':'')+': '+bad.filter(i=>(x.items[i[0]].cars||[]).includes(q)).map(i=>SHORT[i[0]]+' — '+x.items[i[0]].why).join('; ')+(ACT[c.a]?' → '+ACT[c.a]:'');});
+  return L.concat(bad.filter(i=>!(x.items[i[0]].cars||[]).length).map(i=>SHORT[i[0]]+': '+x.items[i[0]].why));}
+const vhSum=x=>{const b=badNos(x.items).length;return 'মোট '+bn(x.f.count)+'টি · ঠিক '+bn(x.f.count-b)+'টি'+(b?' · সমস্যা '+bn(b)+'টি':'');};
 function setWhy(k,s){const x=CF.items[k];x.why=s;x.ch=1;CF.dirty=1;}
 function cPick(k){CF.pk=k;$('ckPh').click();}
 async function cPicked(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f||!CF)return;try{const x=CF.items[CF.pk];x.pic=shrink(await loadImg(f),1280,0.7);x.ch=1;CF.dirty=1;renderChk();}catch(e){toast('ছবি পড়া যায়নি');}}
 async function cPhoto(ph,loc,k){let b='';if(loc){const o=CP.find(x=>x.k===loc);b=o&&o.photos[k]||'';}else try{const j=await apiGet({a:'photo',id:ph});b=j.ok?j.b64:'';}catch(e){}
   if(!b){toast('ছবি আনা যায়নি — ইন্টারনেট দেখুন');return;}
   const ov=document.createElement('div');ov.className='ov';ov.style.alignItems='center';ov.innerHTML='<img style="max-width:94%;max-height:88%;border-radius:12px" src="data:image/jpeg;base64,'+b+'">';ov.onclick=()=>ov.remove();document.body.appendChild(ov);}
-function formItems(t,doc){const o={};for(const i of CT[t].it){const x=doc&&doc.items[i[0]]||{};o[i[0]]={v:x.v||'',why:x.why||'',by:x.by||'',at:x.at||'',ph:x.ph||'',loc:x.loc||'',pic:''};}return o;}
+function formItems(t,doc){const o={};for(const i of CT[t].it){const x=doc&&doc.items[i[0]]||{};o[i[0]]={v:x.v||'',why:x.why||'',by:x.by||'',at:x.at||'',cars:(x.cars||[]).slice(),ph:x.ph||'',loc:x.loc||'',pic:''};}return o;}
 function collect(){ // বদলানো ঘরগুলো; ভুল থাকলে null
   const at=nowStr(),items={},photos={};
   for(const k in CF.items){const x=CF.items[k];if(!x.ch)continue;
     if(x.v==='n'&&!x.why.trim()){toast('"'+SHORT[k]+'" এ ✗ দিয়েছেন, কারণ লিখুন');const e=$('it_'+k);if(e)e.scrollIntoView({block:'center'});return null;}
-    items[k]={v:x.v,why:x.why.trim(),by:NAME,at,keep:x.v==='n'&&!x.pic?1:0};if(x.pic)photos[k]=x.pic;
+    items[k]={v:x.v,why:x.why.trim(),by:NAME,at,cars:x.cars,keep:x.v==='n'&&!x.pic?1:0};if(x.pic)photos[k]=x.pic;
     if(x.loc&&!x.pic&&x.v==='n'){const o=CP.find(q=>q.k===x.loc);if(o&&o.photos&&o.photos[k])photos[k]=o.photos[k];}}
   return {items,photos,at};}
 
@@ -929,7 +949,7 @@ function drawList(warn){
    '<div class="card"><label style="margin-top:0">মাস</label><input type="month" id="ckM" value="'+CM+'" onchange="CM=this.value||thisMonth();renderChk()">'+top+'</div>'+
    (t==='MM'?otherOpen():'')+
    '<div class="card">'+(a.length?a.map(x=>{const del=x.deleted==='1';let s='';
-     if(t==='VH'){const bad=CT.VH.it.filter(i=>iv(x,i[0])==='n');s='গাড়ি '+bn(x.f.count)+'টা · '+(bad.length?'<span class="st del">✗ '+bad.map(i=>esc(SHORT[i[0]])).join(', ')+'</span>':'<span class="st ok">✓ সব ঠিক</span>')+(x.f.note?'<br>'+esc(x.f.note):'');}
+     if(t==='VH'){const bad=CT.VH.it.filter(i=>iv(x,i[0])==='n');s=vhSum(x)+(bad.length?'<br>'+vhLines(x).map(q=>'<span class="st del" style="border-radius:10px">✗ '+esc(q)+'</span>').join('<br>'):' <span class="st ok">✓ সব ঠিক</span>')+(x.f.note?'<br>'+esc(x.f.note):'');}
      else{const r=x.f.rows||[],o=r.filter(q=>q.st!=='d').length;s=bn(r.length)+'টা কাজ · <span class="st '+(o?'pend':'ok')+'">'+(o?'বাকি '+bn(o)+'টা':'সব শেষ')+'</span><br>উপস্থিত: '+esc((x.f.attend||'').slice(0,80));}
      return '<div class="ent'+(del?' deleted':'')+'"><div class="t"><b class="nm">'+dmy(x.date)+'</b>'+s+'<br>👤 '+esc(x.name)+' · '+dmy(x.created).slice(0,5)+' '+tm(x.created)+(isLate(x.created,x.date)?' · <b class="late">দেরিতে দেওয়া</b>':'')+(x._p?'<br><span class="st pend">⏳ ফোনে আছে, নেট এলে যাবে</span>':'')+(del?'<br><span class="st del">✕ বাতিল করা</span>':'')+
       '<br>'+(del?'':'<button class="mini b" onclick="editForm(\''+x.id+'\')">✏️ '+(t==='MM'?'খুলুন / আপডেট':'খুলুন')+'</button><button class="mini b" onclick="ckPdfOne(\''+x.id+'\',this)">📄 PDF</button>'+(t==='MM'?'<button class="mini b" onclick="mmXlsx(\''+x.id+'\')">📊 এক্সেল</button>':''))+(MKEY&&!x._p?'<button class="mini" onclick="cDel(\''+x.id+'\','+(del?1:0)+')">'+(del?'ফিরিয়ে আনুন':'✕ বাতিল')+'</button>':'')+'</div></div>';}).join(''):'<div class="muted">এই মাসে কিছু নেই</div>')+'</div>'+
@@ -940,15 +960,15 @@ async function cDel(id,undo){if(!confirm(undo?'আবার ফিরিয়�
 
 // ---- গাড়ি ও মিটিং: ফর্ম ----
 const blankRow=()=>({t:'',who:'',due:'',st:'o',done:''});
-function newForm(){CF={open:1,t:CV,id:CV+'-'+uid(),isNew:1,date:today(),items:formItems(CV,null),count:'',note:'',attend:'',rows:[blankRow()],dirty:0};drawForm();window.scrollTo(0,0);}
-function editForm(id){const x=cDoc(id);CF={open:1,t:x.type,id,date:x.date,items:formItems(x.type,x),count:x.f.count||'',note:x.f.note||'',attend:x.f.attend||'',rows:(x.f.rows||[]).map(r=>Object.assign({},r)),dirty:0};if(CV==='MM'&&!CF.rows.length)CF.rows=[blankRow()];drawForm();window.scrollTo(0,0);}
+function newForm(){CF={open:1,t:CV,id:CV+'-'+uid(),isNew:1,date:today(),items:formItems(CV,null),count:'',cars:{},note:'',attend:'',rows:[blankRow()],dirty:0};drawForm();window.scrollTo(0,0);}
+function editForm(id){const x=cDoc(id);CF={open:1,t:x.type,id,date:x.date,items:formItems(x.type,x),count:x.f.count||'',cars:Object.fromEntries((x.f.cars||[]).map(c=>[c.n,{p:c.p||'',a:c.a||''}])),note:x.f.note||'',attend:x.f.attend||'',rows:(x.f.rows||[]).map(r=>Object.assign({},r)),dirty:0};if(CV==='MM'&&!CF.rows.length)CF.rows=[blankRow()];drawForm();window.scrollTo(0,0);}
 function setF(k,v){CF[k]=v;CF.dirty=1;CF.fch=1;}
 function setR(i,k,v){CF.rows[i][k]=v;CF.dirty=1;CF.fch=1;}
 function togR(i){const r=CF.rows[i];r.st=r.st==='d'?'o':'d';r.done=r.st==='d'?today():'';CF.dirty=CF.fch=1;drawForm();}
 function drawForm(){
   const t=CF.t,dt='<label style="margin-top:4px">'+(t==='VH'?'পণ্য লোডের তারিখ':'মিটিং-এর তারিখ')+' <span class="req">*</span></label><input type="date" id="ckD" value="'+CF.date+'" max="'+today()+'" onchange="setF(\'date\',this.value)">';let h=headC(t,CF.isNew?'নতুন':'');
-  if(t==='VH')h+='<div class="card">'+dt+'<label>গাড়ির সংখ্যা <span class="req">*</span></label><input id="ckC" type="number" inputmode="numeric" min="1" max="99" placeholder="কয়টা গাড়ি" value="'+esc(CF.count)+'" oninput="setF(\'count\',this.value)"></div>'+
-    '<div class="card"><h2><span class="ic">🔍</span>লোড করার আগে দেখুন</h2>'+CT.VH.it.map(i=>itemH(i[0],i[1],i[3],CF.items[i[0]])).join('')+'</div><div class="card"><label style="margin-top:0">মন্তব্য</label><input id="ckNote" maxlength="300" placeholder="চাইলে লিখুন" value="'+esc(CF.note)+'" oninput="setF(\'note\',this.value)"></div>';
+  if(t==='VH')h+='<div class="card">'+dt+'<label>গাড়ির সংখ্যা <span class="req">*</span></label><input id="ckC" type="number" inputmode="numeric" min="1" max="99" placeholder="কয়টা গাড়ি" value="'+esc(CF.count)+'" oninput="setCount(this.value)"></div>'+
+    '<div class="card"><h2><span class="ic">🔍</span>লোড করার আগে দেখুন</h2>'+CT.VH.it.map(i=>itemH(i[0],i[1],i[3],CF.items[i[0]])).join('')+'</div><div id="badC">'+badH()+'</div><div class="card"><label style="margin-top:0">মন্তব্য</label><input id="ckNote" maxlength="300" placeholder="চাইলে লিখুন" value="'+esc(CF.note)+'" oninput="setF(\'note\',this.value)"></div>';
   else h+='<div class="card">'+dt+'<label>কে কে উপস্থিত ছিলেন <span class="req">*</span></label><textarea id="ckA" rows="2" maxlength="600" placeholder="নামগুলো কমা দিয়ে লিখুন" oninput="setF(\'attend\',this.value)">'+esc(CF.attend)+'</textarea></div>'+
     CF.rows.map((r,i)=>'<div class="card"><h2><span class="ic">'+bn(i+1)+'</span>সিদ্ধান্ত / কাজ</h2><textarea rows="2" maxlength="400" placeholder="কী আলোচনা হলো, কী করতে হবে" oninput="setR('+i+',\'t\',this.value)">'+esc(r.t)+'</textarea><div class="row"><div><label>কে করবে</label><input maxlength="80" value="'+esc(r.who)+'" oninput="setR('+i+',\'who\',this.value)"></div><div><label>কবের মধ্যে</label><input type="date" value="'+esc(r.due)+'" onchange="setR('+i+',\'due\',this.value)"></div></div><button class="mini b'+(r.st==='d'?' g':'')+'" onclick="togR('+i+')">'+(r.st==='d'?'☑ শেষ হয়েছে'+(r.done?' ('+dmy(r.done).slice(0,5)+')':''):'☐ শেষ হয়েছে')+'</button></div>').join('')+
     (CF.rows.length<10?'<button class="btn sec" id="ckR" onclick="CF.rows.push(blankRow());drawForm()">➕ আরেকটা কাজ</button><div style="height:12px"></div>':'');
@@ -958,7 +978,9 @@ async function saveForm(){
   const t=CF.t;if(!CF.date||CF.date>today()){toast('তারিখ ঠিক করুন');return;}
   let f;const c=collect();if(!c)return;
   if(t==='VH'){const n=+CF.count;if(!(n>=1&&n<=99&&n===Math.round(n))){toast('গাড়ির সংখ্যা লিখুন');return;}
-    const miss=CT.VH.it.find(i=>!CF.items[i[0]].v);if(miss){toast('"'+SHORT[miss[0]]+'" এ ✓ বা ✗ দিন');$('it_'+miss[0]).scrollIntoView({block:'center'});return;}f={count:n,note:CF.note.trim()};}
+    const miss=CT.VH.it.find(i=>!CF.items[i[0]].v);if(miss){toast('"'+SHORT[miss[0]]+'" এ ✓ বা ✗ দিন');$('it_'+miss[0]).scrollIntoView({block:'center'});return;}const nc=CT.VH.it.find(i=>CF.items[i[0]].v==='n'&&!CF.items[i[0]].cars.length);if(nc){toast('"'+SHORT[nc[0]]+'" কোন গাড়িতে, নম্বর বাছুন');$('it_'+nc[0]).scrollIntoView({block:'center'});return;}
+    const bad=badNos(CF.items),na=bad.find(q=>!carInfo(q).a);if(na){toast(bn(na)+' নং গাড়ির কী হলো, বাছুন');$('act_'+na).scrollIntoView({block:'center'});return;}
+    f={count:n,note:CF.note.trim(),cars:bad.map(q=>({n:q,p:carInfo(q).p.trim(),a:carInfo(q).a}))};}
   else{if(!CF.attend.trim()){toast('কে কে উপস্থিত ছিলেন লিখুন');return;}const rows=CF.rows.filter(r=>r.t.trim()||r.who.trim()||r.due);if(!rows.length||rows.some(r=>!r.t.trim())){toast('কাজ বা সিদ্ধান্ত লিখুন');return;}f={attend:CF.attend.replace(/\s+/g,' ').trim(),rows:rows.map(r=>Object.assign({},r,{t:r.t.replace(/\s+/g,' ').trim(),who:r.who.trim()}))};}
   if(!CF.isNew&&!CF.dirty){toast('কিছু বদলানো হয়নি');return;}
   const o={id:CF.id,type:t,date:CF.date,created:c.at,name:NAME,items:c.items,photos:c.photos,f,fat:c.at};
@@ -1003,10 +1025,10 @@ function dayPages(t,m){
   return out;}
 function vhPage(x){
   const W=1684,H=1190,M=70,TW=W-2*M,p=page(W,H),g=p.g;cell(g,M,60,TW,84,'পণ্য বহনকারী গাড়ীর চেকলিস্ট',{s:48,b:1,u:1});
-  [['ডিস্ট্রিবিউটরের নাম',WH],['পণ্য লোডের তারিখ',dmy(x.date)],['গাড়ীর সংখ্যা',bn(x.f.count)+' টি']].forEach((r,i)=>{cell(g,M,168+i*50,420,50,r[0],{s:26,al:'left',pad:18});cell(g,M+420,168+i*50,TW-420,50,r[1],{s:26,al:'left',pad:18});});
+  [['ডিস্ট্রিবিউটরের নাম',WH],['পণ্য লোডের তারিখ',dmy(x.date)],['গাড়ীর সংখ্যা',vhSum(x)]].forEach((r,i)=>{cell(g,M,168+i*50,420,50,r[0],{s:26,al:'left',pad:18});cell(g,M+420,168+i*50,TW-420,50,r[1],{s:26,al:'left',pad:18});});
   cell(g,M,338,TW,54,'গাড়ীতে প্রোডাক্ট লোড করার আগে পর্যবেক্ষন',{s:30,bg:'#0000ff',c:'#fff'});const c=[420,490,240,TW-1150];let xx=M;['যা চেক করতে হবে','যা থাকতে হবে','যা পাওয়া গেছে','ইন্সপেকশনকারীর স্বাক্ষর ও মন্তব্য'].forEach((h,i)=>{cell(g,xx,412,c[i],50,h,{s:24,b:1,bg:'#e2efda'});xx+=c[i];});
-  const y0=474,rh=84;let why=[];CT.VH.it.forEach((i,n)=>{const y=y0+n*rh,z=x.items[i[0]]||{};cell(g,M,y,c[0],rh,i[1],{s:25,al:'left',pad:18});cell(g,M+c[0],y,c[1],rh,i[3],{s:24,al:'left',pad:18});cell(g,M+c[0]+c[1],y,c[2],rh,'');if(z.v)mark(g,M+c[0]+c[1]+c[2]/2,y+rh/2,z.v,20);if(z.v==='n')why.push(SHORT[i[0]]+': '+z.why);});
-  const rx=M+c[0]+c[1]+c[2],rhh=rh*6;cell(g,rx,y0,c[3],rhh,'');const note=why.concat(x.f.note?['মন্তব্য: '+x.f.note]:[]).join('\n');cell(g,rx+4,y0+6,c[3]-8,rhh-170,note,{s:21,min:10,al:'left',lw:0});cell(g,rx+4,y0+rhh-80,c[3]-8,30,'স্বাক্ষর: ......................................',{s:20,lw:0,al:'left'});cell(g,rx+4,y0+rhh-44,c[3]-8,30,'পূরণ করেছেন: '+x.name,{s:18,min:11,lw:0,al:'left',c:'#333'});
+  const y0=474,rh=84;CT.VH.it.forEach((i,n)=>{const y=y0+n*rh,z=x.items[i[0]]||{};cell(g,M,y,c[0],rh,i[1],{s:25,al:'left',pad:18});cell(g,M+c[0],y,c[1],rh,i[3],{s:24,al:'left',pad:18});cell(g,M+c[0]+c[1],y,c[2],rh,'');const nos=z.v==='n'?(z.cars||[]):[];if(z.v)mark(g,M+c[0]+c[1]+(nos.length?40:c[2]/2),y+rh/2,z.v,20);if(nos.length)cell(g,M+c[0]+c[1]+66,y+4,c[2]-70,rh-8,nos.map(bn).join(', ')+' নং গাড়ি',{s:20,min:10,lw:0,al:'left',pad:2});});
+  const rx=M+c[0]+c[1]+c[2],rhh=rh*6;cell(g,rx,y0,c[3],rhh,'');const note=vhLines(x).concat(x.f.note?['মন্তব্য: '+x.f.note]:[]).join('\n');cell(g,rx+4,y0+6,c[3]-8,rhh-170,note,{s:21,min:10,al:'left',lw:0});cell(g,rx+4,y0+rhh-80,c[3]-8,30,'স্বাক্ষর: ......................................',{s:20,lw:0,al:'left'});cell(g,rx+4,y0+rhh-44,c[3]-8,30,'পূরণ করেছেন: '+x.name,{s:18,min:11,lw:0,al:'left',c:'#333'});
   cell(g,M,y0+rhh+20,TW,46,'নোটঃ ঠিক থাকলে টিক না থাকলে কাটা চিহ্ন দিতে হবে।',{s:26,b:1,al:'left'});foot(p,made()+(isLate(x.created,x.date)?' · দেরিতে দেওয়া: '+dmy(x.created)+' '+tm(x.created):''));return p;}
 const stTxt=r=>r.st==='d'?'শেষ'+(r.done?' ('+dmy(r.done)+')':''):'চলছে';
 function mmPage(x){
