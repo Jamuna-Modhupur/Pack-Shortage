@@ -126,6 +126,8 @@ td.r,th.r{text-align:right}
 .cib .y.on{background:var(--ok);border-color:var(--ok);color:#fff}.cib .n.on{background:var(--bad);border-color:var(--bad);color:#fff}.cit input{margin-top:9px}
 .carl{font-size:13px;font-weight:600;color:var(--mut);margin:11px 0 6px}.carl .req{color:var(--bad)}.cars{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.cars button{height:44px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:17px;font-weight:700;color:var(--txt);padding:0}.cars .on{background:var(--bad);border-color:var(--bad);color:#fff}
 .acts{display:grid;gap:7px;margin-top:9px}.acts button{padding:12px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--txt);text-align:left}.acts .on{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg{display:flex;gap:6px;background:#dde5f0;border-radius:16px;padding:5px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;padding:12px 6px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;color:var(--mut)}.seg .on{background:#fff;color:var(--pri);box-shadow:0 2px 8px rgba(16,32,60,.12)}
+.ckt .st{margin-right:3px}
 .cip{display:flex;align-items:center;flex-wrap:wrap}.cip img{width:56px;height:56px;object-fit:cover;border-radius:10px;margin-top:8px}
 .mini.b{background:#e9f0fa;color:var(--pri);padding:8px 13px;font-size:13px;margin:8px 6px 0 0}.mini.b.g{background:var(--okbg);color:var(--ok)}.late{color:var(--warn)}
 textarea{width:100%;padding:13px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafd;font-family:inherit;color:var(--txt);resize:vertical}
@@ -223,6 +225,15 @@ textarea{width:100%;padding:13px 12px;font-size:16px;border:1.5px solid var(--li
 
 <!-- রিপোর্ট -->
 <section id="vRep" class="hide">
+  <div class="seg"><button id="rmS" class="on" onclick="repMode('S')">📦 প্যাক শর্টেজ</button><button id="rmC" onclick="repMode('C')">✅ চেকলিস্ট</button></div>
+  <div id="rpC" class="hide">
+  <div class="card"><div>
+    <div><label style="margin-top:0">কোন চেকলিস্ট</label><select id="rcT" onchange="renderCkRep()"><option value="">সবগুলো</option><option value="HK">হাউজকিপিং</option><option value="PC">পেস্ট কন্ট্রোল</option><option value="VH">গাড়ির চেকলিস্ট</option><option value="MM">মিটিং মিনিটস</option></select></div>
+    <div><label>মাস</label><input id="rcM" type="month" onchange="renderCkRep()"></div></div>
+    <div style="height:12px"></div><button class="btn acc" id="rcP" onclick="ckRepPdf()"></button></div>
+  <div id="rcB"></div>
+  </div>
+  <div id="rpS">
   <div class="card">
     <h2><span class="ic">📑</span>রিপোর্ট</h2>
     <div class="row">
@@ -246,6 +257,7 @@ textarea{width:100%;padding:13px 12px;font-size:16px;border:1.5px solid var(--li
   <div class="card"><h2><span class="ic">🏭</span>MFG ইউনিট অনুযায়ী</h2><table id="rUnit"></table></div>
   <div class="card"><h2><span class="ic">📅</span>তারিখ অনুযায়ী</h2><table id="rDate"></table></div>
   <div class="card"><h2><span class="ic">👤</span>কে কয়টা এন্ট্রি দিয়েছে</h2><table id="rWhoT"></table></div>
+  </div>
 </section>
 
 <!-- সেটিংস --><section id="vSet" class="hide">
@@ -297,7 +309,7 @@ textarea{width:100%;padding:13px 12px;font-size:16px;border:1.5px solid var(--li
 </nav>
 
 <script>
-const VER='1.7';
+const VER='1.8';
 const DEF_CONN='https://script.google.com/macros/s/AKfycbz9DbRF4Q4ZZHtLax-LSzra0CYD6bNG35zfcJPQaw8nQe5TgaA6GV8AVHYv4S9xaVJQ/exec';
 const UNITS=['KGF-PP','KGF-SOAP','ARCS','ARCM','TSL','MFPL','ASTECH','Haque & Company','IFG'];
 const TOWN='Modhupur';
@@ -388,7 +400,7 @@ async function refresh(manual){
   updNet();if(view==='List')renderList();if(view==='Rep')renderRep();
 }
 
-async function cycle(){await flush();await refresh(false);if(view==='Chk'||CP.length||CSRV===0)await cSync();}
+async function cycle(){await flush();await refresh(false);if(view==='Chk'||(view==='Rep'&&RM==='C')||CP.length||CSRV===0)await cSync();}
 
 // ===== নাম =====
 function saveName(){const v=$('nmIn').value.trim();if(v.length<2){toast('নাম লিখুন');return;}NAME=v;LS.set('name',v);start();}
@@ -839,7 +851,7 @@ async function cSync(manual){
     const j=await apiGet({a:'clist',since:CK.rev});netOK=true;if(j.ok&&j.ck)await cTake(j);
     if(manual)toast('আপডেট হয়েছে');
   }catch(e){if(e instanceof TypeError||e===0||!navigator.onLine)netOK=false;if(manual)toast('ইন্টারনেট নেই — ফোনে থাকা তথ্য দেখাচ্ছে');}
-  finally{cBusy=false;updNet();cDot();if(view==='Chk'&&!(CF&&CF.open))renderChk();if(manual&&CSRV<0)toast('অফিসের Google Sheet-এর কোড এখনো আপডেট হয়নি',4000);}
+  finally{cBusy=false;updNet();cDot();if(view==='Chk'&&!(CF&&CF.open))renderChk();if(view==='Rep'&&RM==='C')renderCkRep();if(manual&&CSRV<0)toast('অফিসের Google Sheet-এর কোড এখনো আপডেট হয়নি',4000);}
 }
 async function cTake(j){if(j.items.length){j.items.forEach(x=>CK.items[x.id]=x);await cWrite('ck',s=>j.items.forEach(x=>s.put(x)));}CK.rev=j.rev;LS.set('ckrev',j.rev);}
 async function cQueue(o){o.k=nowStr().replace(/\D/g,'')+'-'+uid();await cWrite('ob',s=>s.put(o));CP.push(o);updNet();cDot();cSync();}
@@ -1044,6 +1056,43 @@ function ckPdfMonth(){if(dirty()){toast('আগে সেভ করুন');retu
   else showPages(dayPages(t,m),(t==='HK'?'Cleaning Checklist ':'Pest control checklist ')+my+'.pdf');}
 function ckPdfOne(id){const x=cDoc(id);showPages([x.type==='VH'?vhPage(x):mmPage(x)],(x.type==='VH'?'Vehicle Inspection checklist ':'Meeting minutes ')+x.date+'.pdf');}
 
+// ---- রিপোর্ট পাতায় চেকলিস্ট ----
+let RM='S';
+const live=(t,m)=>cDocs(t,m).filter(x=>x.deleted!=='1');
+function repMode(k){RM=k;$('rpS').classList.toggle('hide',k!=='S');$('rpC').classList.toggle('hide',k!=='C');$('rmS').classList.toggle('on',k==='S');$('rmC').classList.toggle('on',k==='C');if(k==='C'){if(!$('rcM').value)$('rcM').value=$('rMon').value||thisMonth();renderCkRep();cSync();}else renderRep();}
+function ckStat(t,m){ // দৈনিক চেকলিস্টের মাসের হিসাব (চলতি মাসে আজ পর্যন্ত)
+  const n=dim(m),last=m===thisMonth()?+today().slice(8,10):m>thisMonth()?0:n,S={last,full:0,bad:0,left:0,off:0,miss:[],it:{},why:[],who:{},late:0};
+  CT[t].it.forEach(i=>S.it[i[0]]={y:0,n:0,b:0,due:0});
+  for(let d=1;d<=last;d++){const date=m+'-'+p2(d),doc=dayDoc(t,date),off=iv(doc,'off');
+    for(const i of CT[t].it){const z=doc&&doc.items[i[0]],q=S.it[i[0]];if(i[2]==='d'){if(off)continue;q.due++;if(!z||!z.v)q.b++;else q[z.v]++;}else{const s=block(date,i[2])[0];if(s===d){q.due++;if(doneIn(t,i[0],date,i[2]))q.y++;else q.b++;}if(z&&z.v==='n')q.n++;}
+      if(z&&z.v){const w=S.who[z.by]=S.who[z.by]||new Set();w.add(date);if(z.v==='n')S.why.push([date,i[0],z]);}}
+    if(off)S.off++;else if(dayLeft(t,date)){S.left++;S.miss.push(d);}else if(CT[t].it.some(i=>i[2]==='d'&&iv(doc,i[0])==='n'))S.bad++;else S.full++;
+    if(doc&&CT[t].it.some(i=>doc.items[i[0]]&&doc.items[i[0]].v&&isLate(doc.items[i[0]].at,date)))S.late++;}
+  return S;}
+const bx=(a)=>'<div class="boxes">'+a.map((q,i)=>'<div class="box" style="background:'+q[2]+'"><b>'+bn(q[0])+'</b><small>'+q[1]+'</small></div>').join('')+'</div>';
+const GR='linear-gradient(135deg,#17a06a,#0f7a50)',OR='linear-gradient(135deg,#f2b33d,#d98a0b)',RD='linear-gradient(135deg,#e0645a,#b93127)',BL='linear-gradient(135deg,#1663c7,#0E498F)';
+const sec=(ic,h,b)=>'<div class="card"><h2><span class="ic">'+ic+'</span>'+h+'</h2>'+b+'</div>';
+function ckDayRep(t,m){const S=ckStat(t,m);let h=bx([[S.full,'দিন সব হয়েছে',GR],[S.bad,'দিন কিছু হয়নি',OR],[S.left,'দিন বাকি',RD]]);
+  h+=sec('📋','কোন কাজ কতবার','<table><tr><th>কাজ</th><th class="r">✓</th><th class="r">✗</th><th class="r">বাকি</th></tr>'+CT[t].it.map(i=>{const q=S.it[i[0]];return '<tr><td>'+esc(SHORT[i[0]])+(i[2]!=='d'?'<br><span class="muted">'+PERN[i[2]]+'</span>':'')+'</td><td class="r">'+bn(q.y)+'</td><td class="r">'+bn(q.n)+'</td><td class="r">'+bn(q.b)+'</td></tr>';}).join('')+'</table>'+(S.miss.length?'<div class="hint" style="background:var(--badbg);color:var(--bad)">📅<span>যে তারিখ বাকি: '+S.miss.map(bn).join(', ')+'</span></div>':'')+(S.off||S.late?'<div class="muted" style="margin-top:8px">'+[S.off?'গুদাম বন্ধ '+bn(S.off)+' দিন':'',S.late?'দেরিতে দেওয়া '+bn(S.late)+' দিন':''].filter(Boolean).join(' · ')+'</div>':''));
+  h+=sec('✗','যা হয়নি বা ঠিক নেই',S.why.length?'<table>'+S.why.map(([d,k,z])=>'<tr><td style="white-space:nowrap">'+dmy(d).slice(0,5)+'</td><td><b>'+esc(SHORT[k])+'</b><br>'+esc(z.why)+' <span class="muted">('+esc(z.by)+')</span>'+(z.ph||z.loc?'<br><button class="mini b" onclick="cPhoto(\''+esc(z.ph)+'\',\''+esc(z.loc||'')+'\',\''+k+'\')">🖼️ ছবি</button>':'')+'</td></tr>').join('')+'</table>':'<div class="muted">কিছু নেই</div>');
+  const w=Object.entries(S.who);h+=sec('👤','কে কয় দিন পূরণ করেছে',w.length?'<table>'+w.sort((a,b)=>b[1].size-a[1].size).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="r">'+bn(v.size)+' দিন</td></tr>').join('')+'</table>':'<div class="muted">কেউ পূরণ করেনি</div>');return h;}
+function ckVhRep(m){const a=live('VH',m),tot=a.reduce((s,x)=>s+(+x.f.count||0),0),bad=a.reduce((s,x)=>s+badNos(x.items).length,0);
+  return bx([[a.length,'চেকলিস্ট',BL],[tot,'মোট গাড়ি',GR],[bad,'সমস্যার গাড়ি',RD]])+sec('🚚','তারিখ অনুযায়ী',a.length?'<table>'+a.map(x=>'<tr><td style="white-space:nowrap">'+dmy(x.date).slice(0,5)+'</td><td>'+vhSum(x)+vhLines(x).map(q=>'<br><span style="color:var(--bad)">✗ '+esc(q)+'</span>').join('')+(x.f.note?'<br>'+esc(x.f.note):'')+'<br><span class="muted">👤 '+esc(x.name)+'</span></td></tr>').join('')+'</table>':'<div class="muted">এই মাসে কিছু নেই</div>');}
+function ckMmRep(m){const a=live('MM',m),R=a.flatMap(x=>x.f.rows||[]),o=R.filter(r=>r.st!=='d').length;
+  return bx([[a.length,'মিটিং',BL],[R.length-o,'কাজ শেষ',GR],[o,'কাজ বাকি',RD]])+(a.length?a.map(x=>sec('🗒️',dmy(x.date)+' তারিখের মিটিং','<div class="muted">উপস্থিত: '+esc(x.f.attend)+'</div><table>'+(x.f.rows||[]).map((r,i)=>'<tr><td>'+bn(i+1)+'</td><td>'+esc(r.t)+'<br><span class="muted">'+esc(r.who)+(r.due?' · '+dmy(r.due)+' এর মধ্যে':'')+'</span></td><td class="r"><span class="st '+(r.st==='d'?'ok':'pend')+'">'+(r.st==='d'?'শেষ':'চলছে')+'</span></td></tr>').join('')+'</table><button class="mini b" onclick="mmXlsx(\''+x.id+'\')">📊 এক্সেল</button>')).join(''):sec('🗒️','মিটিং','<div class="muted">এই মাসে কিছু নেই</div>'));}
+function renderCkRep(){const t=$('rcT').value,m=$('rcM').value||thisMonth();let h='';
+  if(!t){const line=(k,s,c)=>'<button class="card ckc" onclick="$(\'rcT\').value=\''+k+'\';renderCkRep()"><span class="cki">'+CT[k].ic+'</span><span class="ckt"><b>'+CT[k].n+'</b>'+s.map(q=>'<span class="st '+q[1]+'">'+q[0]+'</span>').join(' ')+'</span><span class="cka">›</span></button>';
+    for(const k of ['HK','PC']){const S=ckStat(k,m);h+=line(k,[['✓ '+bn(S.full)+' দিন','ok']].concat(S.bad?[['কিছু হয়নি '+bn(S.bad)+' দিন','pend']]:[],S.left?[['বাকি '+bn(S.left)+' দিন','del']]:[]));}
+    const a=live('VH',m),b=a.reduce((s,x)=>s+badNos(x.items).length,0);h+=line('VH',[['গাড়ি '+bn(a.reduce((s,x)=>s+(+x.f.count||0),0))+'টা','ok']].concat(b?[['সমস্যা '+bn(b)+'টা','del']]:[]));
+    const q=live('MM',m),o=q.flatMap(x=>x.f.rows||[]).filter(r=>r.st!=='d').length;h+=line('MM',[['মিটিং '+bn(q.length)+'টা','ok']].concat(o?[['কাজ বাকি '+bn(o)+'টা','pend']]:[]));
+  }else h=t==='VH'?ckVhRep(m):t==='MM'?ckMmRep(m):ckDayRep(t,m);
+  $('rcB').innerHTML=(CSRV<0?'<div class="hint" style="margin:0 0 12px">⚠️<span>অফিসের কোড আপডেট হয়নি, শুধু এই ফোনের তথ্য দেখাচ্ছে।</span></div>':'')+h;
+  $('rcP').textContent=t?'📄 '+CT[t].n+' PDF':'📄 সব চেকলিস্ট একসাথে PDF';}
+function ckRepPdf(){const t=$('rcT').value,m=$('rcM').value||thisMonth(),my=MONE[+m.slice(5)-1]+' '+m.slice(0,4);let p=[];
+  for(const k of t?[t]:['HK','PC','VH','MM']){if(k==='HK'||k==='PC'){if(cDocs(k,m).length)p=p.concat(dayPages(k,m));}else p=p.concat(live(k,m).map(k==='VH'?vhPage:mmPage));}
+  if(!p.length){toast('এই মাসে কোনো চেকলিস্ট নেই');return;}
+  showPages(p,{'':'All checklists ',HK:'Cleaning Checklist ',PC:'Pest control checklist ',VH:'Vehicle Inspection checklist ',MM:'Meeting minutes '}[t]+my+'.pdf');}
+
 // ---- মিটিং এক্সেল (মূল ফরম্যাটের হুবহু মাপ ও বর্ডার) ----
 function mmXlsx(id){
   const x=cDoc(id),rows=x.f.rows||[];const C=(r,v,s)=>v===''||v==null?'<c r="'+r+'" s="'+s+'"/>':'<c r="'+r+'" t="inlineStr" s="'+s+'"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>',N=(r,v,s)=>v==null?C(r,'',s):'<c r="'+r+'" s="'+s+'"><v>'+v+'</v></c>';
@@ -1064,7 +1113,7 @@ const MMSTY="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><style
 function go(v){if(dirty()&&!confirm('চেকলিস্ট সেভ করা হয়নি। সেভ না করেই বের হবেন?'))return;view=v;if(v!=='Chk'||CV){CV=null;CF=null;}['Add','Chk','List','Rep','Set'].forEach(x=>{$('v'+x).classList.toggle('hide',x!==v);$('t'+x).classList.toggle('on',x===v);});
   if(v==='Chk'){renderChk();cSync();}
   if(v==='List'){renderList();refresh(false);}
-  if(v==='Rep'){if(!$('rMon').value)$('rMon').value=$('mon').value||thisMonth();renderRep();refresh(false);}
+  if(v==='Rep'){if(!$('rMon').value)$('rMon').value=$('mon').value||thisMonth();if(RM==='C'){renderCkRep();cSync();}else{renderRep();refresh(false);}}
   if(v==='Set'){$('nmEdit').value=NAME;showProdInfo();showMaster();}
   window.scrollTo(0,0);}
 function showWho(){$('who').textContent=NAME?('👤 '+NAME+(MKEY?' · 👑 মাস্টার':'')):'';}
